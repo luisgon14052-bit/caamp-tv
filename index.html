@@ -165,6 +165,7 @@ var CONFIG = {
   greenMinutes: 5,      // minutos finales en verde
   calmMinutes: 10,      // en los últimos X min la clase se queda fija
   refreshSeconds: 30,   // cada cuánto busca cambios
+  controlSeconds: 4,    // cada cuánto revisa las órdenes del panel
 
   // Orden de las vistas, en segundos. 'ad' pasa el siguiente anuncio (si hay).
   cycle:    [['class',45],['ad'],['list',30],['ad'],['class',45],['list',30],['rain',20]],
@@ -398,7 +399,42 @@ function adsToday(){
     return m.url && !broken[m.url] && (!m.starts_on || m.starts_on <= today) && (!m.ends_on || m.ends_on >= today);
   });
 }
-function advance(){ stepEnds = 0; }
+function advance(){ stepEnds = 0; if(manual) manual.ends = 0; }
+
+// Órdenes del panel (CAAMP OS > TV)
+var manual = null, lastOrder = null, calmOff = 0;
+function order(c){
+  var first = lastOrder === null;
+  if(c.sent_at === lastOrder) return;
+  lastOrder = c.sent_at;
+  if(first && !c.hold) return;          // al abrir, solo cuenta si quedó fijo
+  if(!c.hold) calmOff = Date.now() + 60000;
+  if(c.view === 'next'){ manual = null; stepEnds = 0; }
+  else if(c.view === 'auto'){ manual = null; stepMode = ''; calmOff = 0; }
+  else{
+    clearAd();
+    manual = { view:c.view, media:c.media_id, hold:c.hold, ends:Date.now() + 45000 };
+    if(c.view === 'rain') manual.ends = Date.now() + 20000;
+  }
+  tick();
+}
+function control(){
+  get('tv_control?select=view,media_id,hold,sent_at&id=eq.1')
+    .then(function(r){ if(r[0]) order(r[0]); }).catch(function(){});
+}
+function manualView(calm){
+  var t = Date.now();
+  if(!manual || calm) return null;      // la cuenta regresiva va primero
+  if(manual.view === 'ad'){
+    var m = adsToday().filter(function(a){ return a.id === manual.media; })[0];
+    if(!m){ manual = null; return null; }
+    if(!$('ad').firstChild) manual.ends = t + startAd(m) * 1000;
+    else if(manual.hold && manual.ends === 0){ manual.ends = t; var v = $('ad').querySelector('video'); if(v){ v.currentTime = 0; v.play(); } }
+  }
+  if(manual.hold || t < manual.ends) return manual.view;
+  manual = null; stepEnds = 0;
+  return null;
+}
 function viewNow(mode, calm){
   var cycle = mode === 'bye' ? CONFIG.cycleBye : CONFIG.cycle, t = Date.now();
   if(params.get('vista')){
@@ -406,6 +442,9 @@ function viewNow(mode, calm){
     if(v === 'ad' && !$('ad').firstChild && adsToday().length){ adIndex++; startAd(adsToday()[adIndex % adsToday().length]); }
     return v;
   }
+  if(calm && t < calmOff) calm = false;
+  var chosen = manualView(calm);
+  if(chosen) return chosen;
   if(mode !== stepMode || calm){ stepMode = mode; step = 0; stepEnds = t + cycle[0][1] * 1000; return cycle[0][0]; }
   if(t >= stepEnds){
     for(var i = 0; i < cycle.length; i++){
@@ -435,7 +474,7 @@ function startAd(m){
   if(m.type === 'video'){
     el = document.createElement('video');
     el.muted = true; el.defaultMuted = true; el.autoplay = true; el.setAttribute('playsinline', '');
-    el.onended = function(){ if(el.parentNode === box){ advance(); tick(); } };
+    el.onended = function(){ if(el.parentNode === box && adLive){ advance(); tick(); } };
   }else{
     el = new Image();
   }
@@ -468,7 +507,7 @@ function tick(){
 
   if(!main){
     var bv = viewNow('bye', false);
-    $('panel').classList.add('hide'); rain(false); ad(bv === 'ad');
+    $('panel').classList.add('hide'); rain(bv === 'rain'); ad(bv === 'ad');
     var k = 'bye|' + midnight(t) + '|' + today.length + '|' + !!data;
     if(drawn !== k){ drawn = k; drawBye(t, today.length > 0); }
     show('bye');
@@ -518,6 +557,8 @@ load();
 awake();
 setInterval(tick, 1000);
 setInterval(load, CONFIG.refreshSeconds * 1000);
+control();
+setInterval(control, CONFIG.controlSeconds * 1000);
 
 // Se recarga sola de madrugada para tomar la versión más nueva del sitio.
 var opened = Date.now();
