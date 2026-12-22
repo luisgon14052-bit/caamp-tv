@@ -40,8 +40,8 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
 .view.on{opacity:1}
 
 /* ---------- Clase ---------- */
-.photos{position:absolute;top:0;left:0;right:0;height:1350px;display:flex}
-.photos.duo{top:120px;height:1230px}
+.photos{position:absolute;top:0;left:0;right:0;height:calc(100% - 570px);display:flex}
+.photos.duo{top:120px;height:calc(100% - 690px)}
 .photos.duo + .shade{
   background:
     linear-gradient(to bottom,#000 0,#000 120px,rgba(0,0,0,.55) 230px,rgba(0,0,0,0) 420px),
@@ -50,7 +50,7 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
 .photo{flex:1;height:100%;background-size:cover;background-position:center top;opacity:0;transition:opacity 1s ease}
 .photo.on{opacity:1}
 .shade{
-  position:absolute;top:0;left:0;right:0;height:1352px;
+  position:absolute;top:0;left:0;right:0;height:calc(100% - 568px);
   background:
     linear-gradient(to bottom,rgba(0,0,0,.86) 0,rgba(0,0,0,.6) 210px,rgba(0,0,0,0) 430px),
     linear-gradient(to top,#000 0,rgba(0,0,0,.93) 230px,rgba(0,0,0,.6) 470px,rgba(0,0,0,0) 800px);
@@ -141,11 +141,13 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
 .ad.on{opacity:1;visibility:visible;transition:opacity .8s ease}
 .ad img,.ad video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
 
+.info{position:absolute;z-index:10;bottom:14px;right:70px;font-size:28px;color:#aaa}
+
 /* ---------- Lluvia de logos ---------- */
 .rain{position:absolute;z-index:9;top:0;left:0;right:0;bottom:0;background:#000;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
 .rain.on{opacity:1;visibility:visible;transition:opacity .8s ease}
 .rain img{position:absolute;top:-160px;will-change:transform;animation:fall linear infinite}
-@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(2240px) rotate(360deg)}}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(2700px) rotate(360deg)}}
 </style>
 </head>
 
@@ -174,6 +176,7 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
 
   <div class="ad" id="ad"></div>
   <div class="rain" id="rain"></div>
+  <div class="info" id="info"></div>
 </div>
 
 <script>
@@ -230,17 +233,27 @@ function clockText(t){ var c = clock(t); return c.t + ' ' + c.s; }
 /* ---------- Pantalla ---------- */
 // ?vertical muestra la pantalla sin girar, para verla en la computadora.
 function fit(){
-  var w = window.innerWidth, h = window.innerHeight, s;
-  if(params.has('vertical')){
-    s = Math.min(w / 1080, h / 1920);
-    $('screen').style.transform = 'translate(' + (w - 1080*s)/2 + 'px,' + (h - 1920*s)/2 + 'px) scale(' + s + ')';
-  }else{
-    s = Math.min(w / 1920, h / 1080);
-    $('screen').style.transform = 'translate(' + ((w - 1920*s)/2 + 1920*s) + 'px,' + (h - 1080*s)/2 + 'px) rotate(90deg) scale(' + s + ')';
-  }
+  // visualViewport da el área que de verdad se ve, sin la barra del navegador.
+  var v = window.visualViewport;
+  var w = v ? v.width : window.innerWidth, h = v ? v.height : window.innerHeight;
+  var x = v ? v.offsetLeft : 0, y = v ? v.offsetTop : 0;
+  var up = params.has('vertical'), side = up ? w : h, long = up ? h : w;
+  // El ancho siempre es 1080; el largo se adapta para llenar la TV sin deformar nada.
+  var H = up ? 1920 : Math.round(Math.min(2400, Math.max(1650, 1080 * long / side)));
+  var s = Math.min(side / 1080, long / H), el = $('screen');
+  el.style.height = H + 'px';
+  el.style.transform = up
+    ? 'translate(' + (x + (w - 1080*s)/2) + 'px,' + (y + (h - H*s)/2) + 'px) scale(' + s + ')'
+    : 'translate(' + (x + (w + H*s)/2) + 'px,' + (y + (h - 1080*s)/2) + 'px) rotate(90deg) scale(' + s + ')';
+  if(!up && Date.now() - began < 20000){
+    $('info').textContent = Math.round(w) + ' x ' + Math.round(h) + '  /  ' + window.innerWidth + ' x ' + window.innerHeight + '  /  ' + screen.width + ' x ' + screen.height;
+  }else $('info').textContent = '';
 }
+var began = Date.now();
+if(window.visualViewport){ visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
+document.addEventListener('fullscreenchange', function(){ setTimeout(fit, 300); });
 window.addEventListener('resize', fit);
-setInterval(fit, 5000);   // Silk no siempre avisa cuando esconde su barra
+setInterval(fit, 2000);   // Silk no siempre avisa cuando esconde su barra
 
 // Silk: con un clic del control la pantalla se pone completa.
 function full(){
