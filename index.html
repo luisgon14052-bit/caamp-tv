@@ -81,6 +81,8 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
   width:84px;height:84px;border-radius:50%;margin-right:28px;flex:none;
   background:#222 center 12%/190% no-repeat;
 }
+.row .face.none{background:#222 url(./logo.png) center/62% no-repeat}
+.photo.none{background:#111 url(./logo.png) center 40%/46% no-repeat}
 .row.tight .face{width:64px;height:64px}
 .row .face+.face{margin-left:-54px;box-shadow:0 0 0 5px #000}
 .row.tight .face+.face{margin-left:-48px}
@@ -169,7 +171,7 @@ var CONFIG = {
   cycleBye: [['bye',60],['ad']],      // cuando ya no hay clases
   maxVideoSeconds: 90,
 
-  // Se usa cuando la clase no tiene "Enfoque" escrito en el panel
+  // Se usa en Strength cuando la clase no tiene "Enfoque" escrito en el panel
   focus: {
     'Lunes':'Lower body • Quads', 'Martes':'Upper body • Pull day',
     'Miércoles':'All about the core', 'Jueves':'Lower body • Glutes',
@@ -293,7 +295,7 @@ function classesOn(t){
       name:(i.classes && (i.classes.display_name || i.classes.name)) || 'Clase',
       coach:team.map(function(c){ return c.name; }).join(' + '),
       photos:team.map(function(c){ return c.photo_url || ''; }),
-      focus:(i.notes || '').trim() || CONFIG.focus[name] || '',
+      focus:(i.notes || '').trim() || (i.classes && i.classes.name === 'Strength' ? CONFIG.focus[name] : ''),
       note:(i.notes || '').trim()
     };
   });
@@ -332,7 +334,7 @@ function rowsHTML(list, t, next){
     var st = c.end <= t ? 'past' : c.start <= t ? 'now' : (next && c.id === next.id ? 'next' : '');
     var tag = st === 'now' ? 'EN CURSO' : st === 'next' ? 'SIGUE' : '';
     return '<div class="row ' + st + tight + '"><div class="hour">' + clockHTML(c.start) + '</div>' +
-      c.photos.map(function(u){ return '<div class="face" data-photo="' + esc(u) + '"></div>'; }).join('') +
+      c.photos.map(function(u){ return '<div class="face' + (u ? '' : ' none') + '" data-photo="' + esc(u) + '"></div>'; }).join('') +
       '<div class="info"><div class="name">' + esc(c.name) + '</div><div class="sub">' + esc(c.coach) + (c.note ? ' • ' + esc(c.note) : '') + '</div></div>' +
       '<div class="tag">' + tag + '</div></div>';
   }).join('') + '</div>';
@@ -363,7 +365,7 @@ function drawClass(c, live){
   if(box.getAttribute('data-urls') === urls && box.querySelectorAll('.on').length === c.photos.length) return;
   box.setAttribute('data-urls', urls);
   box.classList.toggle('duo', c.photos.length > 1);
-  box.innerHTML = c.photos.map(function(){ return '<div class="photo"></div>'; }).join('');
+  box.innerHTML = c.photos.map(function(u){ return '<div class="photo' + (u ? '' : ' none on') + '"></div>'; }).join('');
   c.photos.forEach(function(u, i){
     var ph = box.children[i];
     photo(u, function(src){ ph.style.backgroundImage = 'url("' + src + '")'; ph.classList.add('on'); });
