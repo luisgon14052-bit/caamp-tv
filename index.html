@@ -88,8 +88,8 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
 .row.tight .face+.face{margin-left:-48px}
 .row.next .face+.face{box-shadow:0 0 0 5px #fff}
 .row .info{flex:1;min-width:0}
-.row .name{font-size:38px;line-height:1.05;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .sub{font-size:27px;color:var(--soft);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .name{font-size:38px;line-height:1.05;text-transform:uppercase;white-space:nowrap}
+.row .sub{font-size:27px;color:var(--soft);margin-top:6px;white-space:nowrap}
 .row .tag{font-size:25px;letter-spacing:2px;margin-left:20px;white-space:nowrap}
 .row.past>*{opacity:.32}
 .row.now .tag{color:var(--green)}
@@ -141,7 +141,7 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
 .ad.on{opacity:1;visibility:visible;transition:opacity .8s ease}
 .ad img,.ad video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
 
-.info{position:absolute;z-index:10;bottom:14px;right:70px;font-size:28px;color:#aaa}
+#info{position:absolute;z-index:10;bottom:14px;right:70px;font-size:28px;color:#aaa}
 
 /* ---------- Lluvia de logos ---------- */
 .rain{position:absolute;z-index:9;top:0;left:0;right:0;bottom:0;background:#000;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
@@ -176,7 +176,7 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
 
   <div class="ad" id="ad"></div>
   <div class="rain" id="rain"></div>
-  <div class="info" id="info"></div>
+  <div id="info"></div>
 </div>
 
 <script>
@@ -232,14 +232,16 @@ function clockText(t){ var c = clock(t); return c.t + ' ' + c.s; }
 
 /* ---------- Pantalla ---------- */
 // ?vertical muestra la pantalla sin girar, para verla en la computadora.
+var upright = false;
 function fit(){
   // visualViewport da el área que de verdad se ve, sin la barra del navegador.
   var v = window.visualViewport;
   var w = v ? v.width : window.innerWidth, h = v ? v.height : window.innerHeight;
   var x = v ? v.offsetLeft : 0, y = v ? v.offsetTop : 0;
-  var up = params.has('vertical'), side = up ? w : h, long = up ? h : w;
+  upright = params.has('vertical') || h > w * 1.1;   // TV girada, o derecha si se abre en un celular
+  var up = upright, side = up ? w : h, long = up ? h : w;
   // El ancho siempre es 1080; el largo se adapta para llenar la TV sin deformar nada.
-  var H = up ? 1920 : Math.round(Math.min(2400, Math.max(1650, 1080 * long / side)));
+  var H = Math.round(Math.min(2400, Math.max(1650, 1080 * long / side)));
   var s = Math.min(side / 1080, long / H), el = $('screen');
   el.style.height = H + 'px';
   el.style.transform = up
@@ -258,7 +260,7 @@ setInterval(fit, 2000);   // Silk no siempre avisa cuando esconde su barra
 // Silk: con un clic del control la pantalla se pone completa.
 function full(){
   var e = document.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen;
-  if(f && !document.fullscreenElement && !document.webkitFullscreenElement && !params.has('vertical')){
+  if(f && !document.fullscreenElement && !document.webkitFullscreenElement && !upright){
     try{ var q = f.call(e); if(q && q.catch) q.catch(function(){}); }catch(x){}
   }
   awake();
@@ -367,8 +369,8 @@ function photo(url, done){
 
 /* ---------- Dibujo ---------- */
 var drawn = '';
-function rowsHTML(list, t, next){
-  var tight = list.length > 9 ? ' tight' : '';
+function rowsHTML(list, t, next, limit){
+  var tight = list.length > (limit || 9) ? ' tight' : '';
   return '<div class="rows">' + list.map(function(c){
     var st = c.end <= t ? 'past' : c.start <= t ? 'now' : (next && c.id === next.id ? 'next' : '');
     var tag = st === 'now' ? 'EN CURSO' : st === 'next' ? 'SIGUE' : '';
@@ -381,6 +383,13 @@ function rowsHTML(list, t, next){
 function faces(el){
   [].forEach.call(el.querySelectorAll('[data-photo]'), function(f){
     photo(f.getAttribute('data-photo'), function(src){ f.style.backgroundImage = 'url("' + src + '")'; });
+  });
+}
+// Achica los textos largos.
+function fitRows(el){
+  [].forEach.call(el.querySelectorAll('.row .name, .row .sub'), function(e){
+    var max = e.parentNode.clientWidth, size = parseFloat(getComputedStyle(e).fontSize);
+    if(max && e.scrollWidth > max) e.style.fontSize = Math.max(18, Math.floor(size * max / e.scrollWidth)) + 'px';
   });
 }
 function show(name){
@@ -442,9 +451,9 @@ function drawBye(t, had){
   var d = new Date(when), first = i === 2;   // i ya avanzó uno
   var title = !data ? 'CARGANDO<br>HORARIO' : had ? 'THANK YOU<br>FOR<br>TRAINING' : 'HOY NO<br>HAY CLASES';
   $('v-bye').innerHTML = '<h1>' + title + '</h1>' +
-    (next.length ? '<div class="after"><div class="label">' + (first ? 'MAÑANA' : DAYS[d.getUTCDay()].toUpperCase() + ' ' + d.getUTCDate()) + '</div>' + rowsHTML(next, t, null) + '</div>' : '') +
+    (next.length ? '<div class="after"><div class="label">' + (first ? 'MAÑANA' : DAYS[d.getUTCDay()].toUpperCase() + ' ' + d.getUTCDate()) + '</div>' + rowsHTML(next, t, null, 7) + '</div>' : '') +
     '<div class="foot"><span>@caampst</span><span>TRAIN • EVOLVE • BELONG</span></div>';
-  faces($('v-bye'));
+  faces($('v-bye')); fitRows($('v-bye'));
 }
 
 function countHTML(ms){
@@ -589,7 +598,7 @@ function tick(){
     drawn = key;
     drawClass(main, !next);
     $('list').innerHTML = '<div class="title">TODAY’S TRAIN</div>' + rowsHTML(today, t, next);
-    faces($('list'));
+    faces($('list')); fitRows($('list'));
     if(live) drawProgress(live, next, warm, closes);
   }
   if(live) moveProgress(live, t, warm, closes);
