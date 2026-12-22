@@ -96,9 +96,30 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
 .row.next{background:#fff;color:#000;border-radius:22px;border-color:transparent}
 .row.next .sub,.row.next .hour small{color:#4a4a4a}
 
+/* ---------- Avance de la clase ---------- */
+.prog{position:absolute;top:290px;left:70px;right:70px;bottom:440px;display:flex;flex-direction:column;--tone:#FF453A}
+.prog.warm{--tone:var(--green)}
+.prog .state{font-size:44px;letter-spacing:7px;color:var(--tone)}
+.prog h1{font-size:168px;line-height:.92;letter-spacing:-4px;margin:26px 0 0 -6px}
+.prog .msg{font-size:44px;line-height:1.25;margin-top:34px;color:#e2e2e2}
+.prog .what{display:flex;align-items:center;margin-top:auto}
+.prog .face{width:132px;height:132px;border-radius:50%;margin-right:34px;flex:none;background:#222 center 12%/190% no-repeat}
+.prog .face.none{background:#222 url(./logo.png) center/62% no-repeat}
+.prog .face+.face{margin-left:-80px;box-shadow:0 0 0 6px #000}
+.prog .name{font-size:58px;line-height:1;text-transform:uppercase}
+.prog .sub{font-size:34px;color:var(--soft);margin-top:12px}
+.bar{position:relative;height:60px;margin-top:44px;border-radius:14px;background:#2a2a2a;overflow:hidden}
+.bar i{position:absolute;top:0;left:0;bottom:0;background:#fff}
+.bar .w{background:var(--green)}
+.ends{display:flex;justify-content:space-between;font-size:32px;margin-top:20px;color:var(--soft)}
+.ends b{font-weight:600;color:#fff}
+.panel .mini{position:relative;height:10px;border-radius:5px;background:#2a2a2a;margin-top:16px;overflow:hidden}
+.panel .mini i{position:absolute;top:0;left:0;bottom:0;background:#fff}
+.panel.go .mini{display:none}
+
 /* ---------- Cuenta regresiva ---------- */
 .panel{position:absolute;z-index:4;left:0;right:0;bottom:0;height:400px;padding:0 70px;background:#000}
-.panel .in{position:relative;height:100%;border-top:2px solid var(--line);padding-top:42px}
+.panel .in{position:relative;height:100%;border-top:2px solid var(--line);padding-top:36px}
 .panel .cap{font-size:34px;letter-spacing:6px;color:var(--soft)}
 .panel .count{font-size:204px;line-height:1;letter-spacing:-6px;margin-left:-8px;white-space:nowrap;font-feature-settings:'tnum' 1;font-variant-numeric:tabular-nums}
 .panel .count small{font-size:86px;letter-spacing:-1px;margin:0 26px 0 8px}
@@ -141,12 +162,14 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
     <div class="hero" id="hero"></div>
   </div>
   <div class="view" id="v-list"><div class="list" id="list"></div></div>
+  <div class="view" id="v-progress"></div>
   <div class="view bye" id="v-bye"></div>
 
   <div class="panel hide" id="panel"><div class="in">
     <div class="cap" id="cap"></div>
     <div class="count" id="count"></div>
     <div class="current" id="current"></div>
+    <div class="mini" id="mini"><i></i></div>
   </div></div>
 
   <div class="ad" id="ad"></div>
@@ -162,6 +185,7 @@ var CONFIG = {
   key: 'sb_publishable_aDhVtFxdRCCBgU-NEYozhw_JUrjmYlT',
 
   utcOffset: -7,        // Hermosillo, sin horario de verano
+  warmupMinutes: 5,     // tolerancia para entrar después de la hora
   greenMinutes: 5,      // minutos finales en verde
   calmMinutes: 10,      // en los últimos X min la clase se queda fija
   refreshSeconds: 30,   // cada cuánto busca cambios
@@ -169,6 +193,7 @@ var CONFIG = {
 
   // Orden de las vistas, en segundos. 'ad' pasa el siguiente anuncio (si hay).
   cycle:    [['class',45],['ad'],['list',30],['ad'],['class',45],['list',30],['rain',20]],
+  cycleLive: [['progress',40],['ad'],['list',25],['class',30],['ad'],['progress',40],['rain',15]],   // con una clase en curso
   cycleBye: [['bye',60],['ad']],      // cuando ya no hay clases
   maxVideoSeconds: 90,
 
@@ -346,7 +371,7 @@ function faces(el){
   });
 }
 function show(name){
-  ['class','list','bye'].forEach(function(v){ $('v-' + v).classList.toggle('on', v === name); });
+  ['class','list','progress','bye'].forEach(function(v){ $('v-' + v).classList.toggle('on', v === name); });
 }
 
 function drawClass(c, live){
@@ -371,6 +396,31 @@ function drawClass(c, live){
     var ph = box.children[i];
     photo(u, function(src){ ph.style.backgroundImage = 'url("' + src + '")'; ph.classList.add('on'); });
   });
+}
+
+function drawProgress(c, next, warm, closes){
+  var msg = warm ? 'Tolerancia hasta las ' + clockText(closes) :
+    next ? 'Siguiente clase: ' + clockText(next.start) + '<br>' + esc(next.name) + ' con ' + esc(next.coach) : 'Te esperamos en la próxima clase.';
+  $('v-progress').innerHTML =
+    '<div class="prog' + (warm ? ' warm' : '') + '">' +
+      '<div class="state">' + (warm ? 'WARM UP' : 'CLASE EN CURSO') + '</div>' +
+      '<h1>' + (warm ? 'AÚN<br>PUEDES<br>ENTRAR' : 'YA NO<br>SE PUEDE<br>ENTRAR') + '</h1>' +
+      '<div class="msg">' + msg + '</div>' +
+      '<div class="what">' + c.photos.map(function(u){ return '<div class="face' + (u ? '' : ' none') + '" data-photo="' + esc(u) + '"></div>'; }).join('') +
+        '<div><div class="name">' + esc(c.name) + '</div><div class="sub">' + esc(c.coach) + (c.focus ? ' • ' + esc(c.focus) : '') + '</div></div></div>' +
+      '<div class="bar"><i id="fill"></i><i class="w" id="fillw"></i></div>' +
+      '<div class="ends"><span>' + clockText(c.start) + '</span><b id="minute"></b><span>' + clockText(warm ? closes : c.end) + '</span></div>' +
+    '</div>';
+  faces($('v-progress'));
+}
+function moveProgress(c, t, warm, closes){
+  var pct = function(a, b){ return (100 * Math.min(1, Math.max(0, a / b))).toFixed(2) + '%'; };
+  var total = c.end - c.start, gone = t - c.start, tol = closes - c.start;
+  if(warm){ $('fill').style.width = '0'; $('fillw').style.width = pct(gone, tol); }
+  else{ $('fill').style.width = pct(gone, total); $('fillw').style.width = pct(tol, total); }
+  var min = Math.floor(gone / 60000) + 1;
+  set('minute', 'Minuto ' + min + ' de ' + Math.round((warm ? tol : total) / 60000));
+  $('mini').firstChild.style.width = pct(gone, total);
 }
 
 function drawBye(t, had){
@@ -435,17 +485,18 @@ function manualView(calm){
   manual = null; stepEnds = 0;
   return null;
 }
-function viewNow(mode, calm){
-  var cycle = mode === 'bye' ? CONFIG.cycleBye : CONFIG.cycle, t = Date.now();
+// lock: la vista que manda en ese momento (tolerancia o los últimos minutos antes de clase)
+function viewNow(mode, lock){
+  var cycle = { bye:CONFIG.cycleBye, live:CONFIG.cycleLive, day:CONFIG.cycle }[mode], t = Date.now();
   if(params.get('vista')){
     var v = params.get('vista');
     if(v === 'ad' && !$('ad').firstChild && adsToday().length){ adIndex++; startAd(adsToday()[adIndex % adsToday().length]); }
     return v;
   }
-  if(calm && t < calmOff) calm = false;
-  var chosen = manualView(calm);
+  if(t < calmOff) lock = null;
+  var chosen = manualView(!!lock);
   if(chosen) return chosen;
-  if(mode !== stepMode || calm){ stepMode = mode; step = 0; stepEnds = t + cycle[0][1] * 1000; return cycle[0][0]; }
+  if(mode !== stepMode || lock){ stepMode = mode; step = 0; stepEnds = t + cycle[0][1] * 1000; return lock || cycle[0][0]; }
   if(t >= stepEnds){
     for(var i = 0; i < cycle.length; i++){
       step = (step + 1) % cycle.length;
@@ -506,7 +557,7 @@ function tick(){
   var main = next || live;
 
   if(!main){
-    var bv = viewNow('bye', false);
+    var bv = viewNow('bye', null);
     $('panel').classList.add('hide'); rain(bv === 'rain'); ad(bv === 'ad');
     var k = 'bye|' + midnight(t) + '|' + today.length + '|' + !!data;
     if(drawn !== k){ drawn = k; drawBye(t, today.length > 0); }
@@ -515,24 +566,30 @@ function tick(){
   }
 
   var left = next ? next.start - t : live.end - t;
-  var view = viewNow('day', !!next && left <= CONFIG.calmMinutes * 60000);
+  var calm = !!next && left <= CONFIG.calmMinutes * 60000;
+  var closes = live ? live.start + CONFIG.warmupMinutes * 60000 : 0, warm = !!live && t < closes;
+  var view = viewNow(live ? 'live' : 'day', warm ? 'progress' : calm ? 'class' : null);
+  if(view === 'progress' && !live) view = 'class';
 
-  var key = 'day|' + main.id + '|' + (live ? live.id : '') + '|' + midnight(t);
+  var key = 'day|' + main.id + '|' + (live ? live.id : '') + '|' + warm + '|' + midnight(t);
   if(drawn !== key){
     drawn = key;
     drawClass(main, !next);
     $('list').innerHTML = '<div class="title">TODAY’S TRAIN</div>' + rowsHTML(today, t, next);
     faces($('list'));
+    if(live) drawProgress(live, next, warm, closes);
   }
+  if(live) moveProgress(live, t, warm, closes);
   rain(view === 'rain');
   ad(view === 'ad');
-  if(view === 'class' || view === 'list') show(view);
+  if(view !== 'ad' && view !== 'rain') show(view);
 
   $('panel').classList.remove('hide');
-  $('panel').classList.toggle('go', !!next && left <= CONFIG.greenMinutes * 60000);
-  set('cap', next ? 'COMIENZA EN' : 'TERMINA EN');
-  set('count', countHTML(left));
-  set('current', next && live ? '<b>EN CURSO</b>' + esc(live.name) + ' con ' + esc(live.coach) + ', termina ' + clockText(live.end) : '');
+  $('panel').classList.toggle('go', warm || (!!next && left <= CONFIG.greenMinutes * 60000));
+  set('cap', warm ? 'LA PUERTA CIERRA EN' : next ? (live ? 'SIGUIENTE CLASE EN' : 'COMIENZA EN') : 'TERMINA EN');
+  set('count', countHTML(warm ? closes - t : left));
+  $('mini').style.display = live && !warm && view !== 'progress' ? '' : 'none';
+  set('current', live && view !== 'progress' ? '<b>EN CURSO</b>' + esc(live.name) + ' con ' + esc(live.coach) + ', termina ' + clockText(live.end) : '');
 }
 
 function rain(on){
