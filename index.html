@@ -1,696 +1,527 @@
-```html
 <!DOCTYPE html>
 <html lang="es">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" ="width=device-width, initial-scale=1.0">
-<title>CAAMP TV TEST</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAAMP TV</title>
+<link rel="preload" as="font" type="font/ttf" crossorigin href="./TT%20Hoves%20Pro%20Trial%20DemiBold.ttf">
 
 <style>
-@font-face {
-  font-family: 'TTHoves';
-  src: url('./TT%20Hoves%20Pro%20Trial%20DemiBold.ttf') format('truetype');
+@font-face{
+  font-family:'TTHoves';
+  src:url('./TT%20Hoves%20Pro%20Trial%20DemiBold.ttf') format('truetype');
+  font-display:block;
 }
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--green:#00C853;--soft:#a6a6a6;--line:#262626}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;cursor:none}
+body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
 
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-  font-family:'TTHoves',sans-serif;
-}
-
-body{
-  background:#111;
-  color:#fff;
-  overflow:hidden;
-}
-
-.green-mode{
-  background:#00C853;
-}
-
-.green-mode {
-  background:#00C853;
-}
-
+/* Lienzo vertical de 1080 x 1920. El script lo gira y lo ajusta a cualquier TV. */
 .screen{
-  width:1080px;
-  height:1920px;
-  background:#000;
-
-  position:absolute;
-  top:0;
-  left:0;
-
-  transform:
-    rotate(90deg)
-    scale(.54)
-    translateY(-100%);
-
-  transform-origin:top left;
-
-  padding:70px;
-  display:flex;
-  flex-direction:column;
-  text-align:center;
-}
-  .backgroundCoach{
-  position:absolute;
-  inset:0;
-  background-size:cover;
-  background-position:center;
-  background-repeat:no-repeat;
-  filter:brightness(.35);
-  z-index:0;
+  position:absolute;top:0;left:0;width:1080px;height:1920px;
+  background:#000;overflow:hidden;transform-origin:0 0;
 }
 
-.overlay{
-  position:absolute;
-  inset:0;
-  background:linear-gradient(
-    to bottom,
-    rgba(0,0,0,.55),
-    rgba(0,0,0,.35),
-    rgba(0,0,0,.60)
-  );
-  z-index:1;
+/* ---------- Encabezado ---------- */
+.header{
+  position:absolute;z-index:5;top:0;left:0;right:0;padding:64px 70px 0;
+  display:flex;justify-content:space-between;align-items:flex-start;
 }
+.header img{width:190px;display:block}
+.clock{text-align:right}
+.time{font-size:76px;line-height:.95;letter-spacing:-1px}
+.time small{font-size:36px;letter-spacing:0;margin-left:10px}
+.date{font-size:30px;margin-top:14px;color:#e2e2e2}
+.date::first-letter{text-transform:uppercase}
 
-.foreground{
-  position:relative;
-  z-index:2;
-}
+/* ---------- Vistas ---------- */
+.view{position:absolute;top:0;left:0;right:0;bottom:0;opacity:0;transition:opacity .8s ease}
+.view.on{opacity:1}
 
-.logo{
-  width:220px;
-  margin:0 auto 50px auto;
+/* ---------- Clase ---------- */
+.photos{position:absolute;top:0;left:0;right:0;height:1350px;display:flex}
+.photos.duo{top:120px;height:1230px}
+.photos.duo + .shade{
+  background:
+    linear-gradient(to bottom,#000 0,#000 120px,rgba(0,0,0,.55) 230px,rgba(0,0,0,0) 420px),
+    linear-gradient(to top,#000 0,rgba(0,0,0,.93) 230px,rgba(0,0,0,.6) 470px,rgba(0,0,0,0) 800px);
 }
+.photo{flex:1;height:100%;background-size:cover;background-position:center top;opacity:0;transition:opacity 1s ease}
+.photo.on{opacity:1}
+.shade{
+  position:absolute;top:0;left:0;right:0;height:1352px;
+  background:
+    linear-gradient(to bottom,rgba(0,0,0,.86) 0,rgba(0,0,0,.6) 210px,rgba(0,0,0,0) 430px),
+    linear-gradient(to top,#000 0,rgba(0,0,0,.93) 230px,rgba(0,0,0,.6) 470px,rgba(0,0,0,0) 800px);
+}
+.hero .label{display:block}
+.hero{position:absolute;left:70px;right:70px;bottom:480px}
+.label{font-size:36px;letter-spacing:7px;color:var(--green)}
+.class{display:inline-block;margin-top:16px;line-height:.92;text-transform:uppercase;letter-spacing:-4px;white-space:nowrap;margin-left:-6px}
+.focus{margin-top:26px;font-size:40px;letter-spacing:3px;color:#d8d8d8;text-transform:uppercase;line-height:1.15}
+.who{
+  margin-top:44px;padding-top:38px;border-top:2px solid rgba(255,255,255,.22);
+  display:flex;justify-content:space-between;align-items:baseline;font-size:62px;line-height:1;
+}
+.who span{white-space:nowrap}
+.who span:first-child{text-transform:uppercase;max-width:600px}
 
-.time{
-  font-size:80px;
-  font-weight:700;
+/* ---------- Lista del día ---------- */
+.list{position:absolute;top:290px;left:70px;right:70px;bottom:440px;display:flex;flex-direction:column}
+.title{font-size:84px;letter-spacing:-1px;line-height:1;margin-bottom:34px}
+.rows{flex:1;display:flex;flex-direction:column}
+.row{
+  flex:1 1 0;max-height:138px;min-height:0;display:flex;align-items:center;
+  border-bottom:2px solid var(--line);padding:0 24px;margin:0 -24px;
 }
+.row .hour{width:236px;font-size:44px;white-space:nowrap}
+.row .hour small{font-size:25px;margin-left:7px;color:var(--soft)}
+.row .face{
+  width:84px;height:84px;border-radius:50%;margin-right:28px;flex:none;
+  background:#222 center 12%/190% no-repeat;
+}
+.row.tight .face{width:64px;height:64px}
+.row .face+.face{margin-left:-54px;box-shadow:0 0 0 5px #000}
+.row.tight .face+.face{margin-left:-48px}
+.row.next .face+.face{box-shadow:0 0 0 5px #fff}
+.row .info{flex:1;min-width:0}
+.row .name{font-size:38px;line-height:1.05;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sub{font-size:27px;color:var(--soft);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tag{font-size:25px;letter-spacing:2px;margin-left:20px;white-space:nowrap}
+.row.past>*{opacity:.32}
+.row.now .tag{color:var(--green)}
+.row.next{background:#fff;color:#000;border-radius:22px;border-color:transparent}
+.row.next .sub,.row.next .hour small{color:#4a4a4a}
 
-.date{
-  font-size:30px;
-  color:#888;
-  margin-top:10px;
-}
+/* ---------- Cuenta regresiva ---------- */
+.panel{position:absolute;z-index:4;left:0;right:0;bottom:0;height:400px;padding:0 70px;background:#000}
+.panel .in{position:relative;height:100%;border-top:2px solid var(--line);padding-top:42px}
+.panel .cap{font-size:34px;letter-spacing:6px;color:var(--soft)}
+.panel .count{font-size:204px;line-height:1;letter-spacing:-6px;margin-left:-8px;white-space:nowrap;font-feature-settings:'tnum' 1;font-variant-numeric:tabular-nums}
+.panel .count small{font-size:86px;letter-spacing:-1px;margin:0 26px 0 8px}
+.panel .current{font-size:29px;color:var(--soft);margin-top:18px;white-space:nowrap}
+.panel .current b{color:var(--green);font-weight:600;letter-spacing:2px;margin-right:12px}
+.panel.go{background:var(--green);color:#000}
+.panel.go .in{border-color:transparent}
+.panel.go .cap,.panel.go .current,.panel.go .current b{color:#000}
+.panel.hide{display:none}
 
-.line{
-  width:100%;
-  height:1px;
-  background:#222;
-  margin:70px 0;
-}
+/* ---------- Cierre del día ---------- */
+.bye h1{position:absolute;top:330px;left:70px;right:70px;font-size:142px;line-height:.92;letter-spacing:-4px}
+.after{position:absolute;left:70px;right:70px;top:800px;bottom:170px;display:flex;flex-direction:column}
+.after .label{margin-bottom:26px}
+.foot{position:absolute;left:70px;right:70px;bottom:64px;display:flex;justify-content:space-between;font-size:28px;color:var(--soft);letter-spacing:1px}
 
-.label{
-  color:#777;
-  font-size:34px;
-  letter-spacing:8px;
-  margin-bottom:40px;
-}
+/* ---------- Anuncios ---------- */
+.ad{position:absolute;z-index:8;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
+.ad.on{opacity:1;visibility:visible;transition:opacity .8s ease}
+.ad img,.ad video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
 
-.class{
-  font-size:88px;
-  line-height:0.9;
-  text-transform:uppercase;
-}
-  .focus{
-  margin-top:18px;
-  font-size:32px;
-  letter-spacing:4px;
-  color:#8a8a8a;
-  text-transform:uppercase;
-}
-
-.coach{
-  margin-top:40px;
-  font-size:46px;
-  color:#ddd;
-}
-
-.classTime{
-  margin-top:0;
-  font-size:75px;
-}
-
-.countLabel{
-  margin-top:70px;
-  color:#777;
-  font-size:34px;
-}
-
-.countdown{
-  font-size:140px;
-  line-height:1;
-}
-
-.footer{
-  margin-top:auto;
-  border-top:1px solid #222;
-  padding-top:40px;
-  color:#666;
-  font-size:30px;
-}
-
-.goodbye{
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  height:100%;
-}
-
-.goodbye h1{
-  font-size:120px;
-  line-height:1;
-}
-
-.goodbye p{
-  font-size:42px;
-  margin-top:50px;
-  color:#ddd;
-}
-
-.todayTitle{
-  font-size:58px;
-  margin-bottom:50px;
-  letter-spacing:6px;
-}
-
-.todayList{
-  display:flex;
-  flex-direction:column;
-  gap:30px;
-  text-align:left;
-}
-
-.todayItem{
-  display:flex;
-  align-items:center;
-  gap:25px;
-  padding:20px;
-  border-bottom:1px solid #222;
-}
-
-.todayPhoto{
-  width:70px;
-  height:70px;
-  border-radius:50%;
-  object-fit:cover;
-  flex:none;
-}
-
-.todayInfo{
-  flex:1;
-}
-
-.todayCoach{
-  font-size:30px;
-}
-
-.todayClass{
-  font-size:20px;
-  color:#888;
-  margin-top:6px;
-}
-
-.todayTime{
-  font-size:28px;
-}
-
-.past{
-  opacity:.35;
-}
-
-.next{
-  border:2px solid #fff;
-  border-radius:25px;
-}
-
-.logoRain{
-  position:absolute;
-  inset:0;
-  background:#000;
-  overflow:hidden;
-  display:none;
-  z-index:9999;
-}
-
-.logoRain.show{
-  display:block;
-}
-
-.fallingLogo{
-  position:absolute;
-  width:120px;
-  opacity:.9;
-  animation:fall 8s linear forwards;
-  filter:brightness(0) invert(1);
-}
-
-@keyframes fall{
-  from{
-    transform:translateY(-250px) rotate(0deg);
-  }
-  to{
-    transform:translateY(2300px) rotate(360deg);
-  }
-}
-
+/* ---------- Lluvia de logos ---------- */
+.rain{position:absolute;z-index:9;top:0;left:0;right:0;bottom:0;background:#000;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
+.rain.on{opacity:1;visibility:visible;transition:opacity .8s ease}
+.rain img{position:absolute;top:-160px;will-change:transform;animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(2240px) rotate(360deg)}}
 </style>
 </head>
 
 <body>
+<div class="screen" id="screen">
+  <div class="header">
+    <img src="./logo.png" alt="CAAMP">
+    <div class="clock"><div class="time" id="time"></div><div class="date" id="date"></div></div>
+  </div>
 
-<div class="screen">
+  <div class="view" id="v-class">
+    <div class="photos" id="photos"></div>
+    <div class="shade"></div>
+    <div class="hero" id="hero"></div>
+  </div>
+  <div class="view" id="v-list"><div class="list" id="list"></div></div>
+  <div class="view bye" id="v-bye"></div>
 
-<img src="./logo.png" class="logo">
+  <div class="panel hide" id="panel"><div class="in">
+    <div class="cap" id="cap"></div>
+    <div class="count" id="count"></div>
+    <div class="current" id="current"></div>
+  </div></div>
 
-<div id="logoRain" class="logoRain"></div>
-
-<div class="time" id="time"></div>
-<div class="date" id="date"></div>
-
-<div class="line"></div>
-
-<div id="content"></div>
-
-<div class="footer">
-@caampst<br><br>
-TRAIN • EVOLVE • BELONG
-</div>
-
+  <div class="ad" id="ad"></div>
+  <div class="rain" id="rain"></div>
 </div>
 
 <script>
-const supabaseClient = window.supabase.createClient(
-  "https://pfdzieimosggmzmwikpj.supabase.co",
-  "sb_publishable_aDhVtFxdRCCBgU-NEYozhw_JUrjmYlT"
-);
+/* ============================================================
+   AJUSTES: lo que quizá quieras cambiar está aquí
+   ============================================================ */
+var CONFIG = {
+  url: 'https://pfdzieimosggmzmwikpj.supabase.co',
+  key: 'sb_publishable_aDhVtFxdRCCBgU-NEYozhw_JUrjmYlT',
 
-let schedule = {};
+  utcOffset: -7,        // Hermosillo, sin horario de verano
+  greenMinutes: 5,      // minutos finales en verde
+  calmMinutes: 10,      // en los últimos X min la clase se queda fija
+  refreshSeconds: 30,   // cada cuánto busca cambios
 
-  async function loadSchedule(){
+  // Orden de las vistas, en segundos. 'ad' pasa el siguiente anuncio (si hay).
+  cycle:    [['class',45],['ad'],['list',30],['ad'],['class',45],['list',30],['rain',20]],
+  cycleBye: [['bye',60],['ad']],      // cuando ya no hay clases
+  maxVideoSeconds: 90,
 
-  const { data: week, error: weekError } = await supabaseClient
-    .from("weekly_schedules")
-    .select("id")
-    .eq("published", true)
-    .single();
-
-  if (weekError || !week) {
-    console.error("No hay semana publicada");
-    return;
+  // Se usa cuando la clase no tiene "Enfoque" escrito en el panel
+  focus: {
+    'Lunes':'Lower body • Quads', 'Martes':'Upper body • Pull day',
+    'Miércoles':'All about the core', 'Jueves':'Lower body • Glutes',
+    'Viernes':'Upper body • Push day', 'Sábado':'Full body', 'Domingo':'Full body'
   }
+};
 
-  const { data, error } = await supabaseClient
-    .from("schedule_items")
-    .select(`
-      day,
-      start_time,
-      classes(name,color),
-      coaches(
-    name,
-    photo_url
-)
-    `)
-    .eq("schedule_id", week.id)
-    .order("start_time");
+/* ---------- Utilidades ---------- */
+var DAYS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+var MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var DAY = 86400000;
+var params = new URLSearchParams(location.search);
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g,function(c){ return '&#'+c.charCodeAt(0)+';'; }); };
+var pad = function(n){ return (n < 10 ? '0' : '') + n; };
 
-  if (error) {
-    console.error(error);
-    return;
-  }
-
-  schedule = {
-    sunday: [],
-    monday: [],
-    tuesday: [],
-    wednesday: [],
-    thursday: [],
-    friday: [],
-    saturday: [],
-  };
-
-  const dayMap = {
-    "Lunes":"monday",
-    "Martes":"tuesday",
-    "Miércoles":"wednesday",
-    "Jueves":"thursday",
-    "Viernes":"friday",
-    "Sábado":"saturday",
-    "Domingo":"sunday"
-  };
-
-  data.forEach(item=>{
-    const key=dayMap[item.day];
-    if(!key) return;
-
-    schedule[key].push({
-  time: item.start_time,
-
-  title: item.classes?.name ?? "",
-
-  focus: (() => {
-    switch (item.day) {
-      case "Lunes":
-        return "LOWER BODY • QUADS";
-
-      case "Martes":
-        return "UPPER BODY • PULL DAY";
-
-      case "Miércoles":
-        return "ALL ABOUT THE CORE";
-
-      case "Jueves":
-        return "LOWER BODY • GLUTES";
-
-      case "Viernes":
-        return "UPPER BODY • PUSH DAY";
-
-      case "Sábado":
-      case "Domingo":
-        return "FULL BODY";
-
-      default:
-        return "";
-    }
-  })(),
-
-  coach: item.coaches?.name ?? "",
-  photo: item.coaches?.photo_url ?? "./logo.png"
-});
-  });
-
-  console.log("Horario cargado", schedule);
+// Hora del estudio, aunque la TV tenga mal su zona horaria. Se lee con getUTC*.
+// ?ahora=2026-12-22T17:18 simula una hora para hacer pruebas.
+var fake = params.get('ahora') ? Date.parse(params.get('ahora') + 'Z') - Date.now() : null;
+function now(){ return Date.now() + (fake !== null && !isNaN(fake) ? fake : CONFIG.utcOffset * 3600000); }
+function midnight(t){ return Math.floor(t / DAY) * DAY; }
+function monday(t){ var d = midnight(t); return d - ((new Date(d).getUTCDay() + 6) % 7) * DAY; }
+function clock(t){
+  var d = new Date(t), h = d.getUTCHours();
+  return { t:(h % 12 || 12) + ':' + pad(d.getUTCMinutes()), s:h < 12 ? 'a.m.' : 'p.m.' };
 }
+function clockHTML(t){ var c = clock(t); return c.t + '<small>' + c.s + '</small>'; }
+function clockText(t){ var c = clock(t); return c.t + ' ' + c.s; }
 
-
-function update(){
-
-  const now = new Date();
-
-  document.getElementById('time').innerHTML =
-    now.toLocaleTimeString('es-MX',{
-      hour:'numeric',
-      minute:'2-digit'
-    });
-
-  document.getElementById('date').innerHTML =
-    now.toLocaleDateString('es-MX',{
-      weekday:'long',
-      day:'numeric',
-      month:'long'
-    });
-
-  const days = [
-    'sunday','monday','tuesday',
-    'wednesday','thursday',
-    'friday','saturday'
-  ];
-
-  const today =
-    schedule[days[now.getDay()]] || [];
-
-  let nextClass = null;
-
-  for(const c of today){
-    const [h,m] = c.time.split(':');
-
-    const d = new Date();
-    d.setHours(h,m,0,0);
-
-    if(d > now){
-      nextClass = c;
-      break;
-    }
-  }
-
-  const elapsed =
-    Math.floor(Date.now()/1000) % 300;
-
-
-  const content =
-    document.getElementById('content');
-
-  document.body.classList.remove('green-mode');
-
-  if(!nextClass){
-    content.innerHTML = `
-      <div class="goodbye">
-        <h1>
-          THANK YOU<br>
-          FOR TRAINING
-        </h1>
-
-        <p>
-          SEE YOU TOMORROW
-          <br><br>
-          @caampst
-        </p>
-      </div>
-    `;
-    return;
-  }
-
-  const [h,m] = nextClass.time.split(':');
-
-  const classDate = new Date();
-  classDate.setHours(h,m,0,0);
-
-  const diff = Math.max(
-    0,
-    Math.floor((classDate-now)/1000)
-  );
-
-  let countdownText;
-
-  if(diff >= 3600){
-    const hours = Math.floor(diff/3600);
-    const mins = Math.floor((diff % 3600)/60);
-    countdownText = `${hours} h ${String(mins).padStart(2,'0')} min`;
+/* ---------- Pantalla ---------- */
+// ?vertical muestra la pantalla sin girar, para verla en la computadora.
+function fit(){
+  var w = window.innerWidth, h = window.innerHeight, s;
+  if(params.has('vertical')){
+    s = Math.min(w / 1080, h / 1920);
+    $('screen').style.transform = 'translate(' + (w - 1080*s)/2 + 'px,' + (h - 1920*s)/2 + 'px) scale(' + s + ')';
   }else{
-    const minutes = Math.floor(diff/60);
-    const seconds = diff%60;
-    countdownText = `${minutes}:${String(seconds).padStart(2,'0')}`;
+    s = Math.min(w / 1920, h / 1080);
+    $('screen').style.transform = 'translate(' + ((w - 1920*s)/2 + 1920*s) + 'px,' + (h - 1080*s)/2 + 'px) rotate(90deg) scale(' + s + ')';
   }
-
-  
-if((elapsed >= 120 && elapsed < 150) || elapsed >= 270){
-
-  content.innerHTML = '';
-
-  if(!document.getElementById('logoRain').classList.contains('show')){
-    showLogoRain();
-  }
-
-  return;
 }
+window.addEventListener('resize', fit);
+setInterval(fit, 5000);   // Silk no siempre avisa cuando esconde su barra
 
-if(elapsed >= 150 && elapsed < 270){
+// Silk: con un clic del control la pantalla se pone completa.
+function full(){
+  var e = document.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen;
+  if(f && !document.fullscreenElement && !document.webkitFullscreenElement && !params.has('vertical')){
+    try{ var q = f.call(e); if(q && q.catch) q.catch(function(){}); }catch(x){}
+  }
+  awake();
+}
+document.addEventListener('click', full);
+document.addEventListener('keydown', function(e){ if(e.key === 'Enter') full(); });
 
-  let list = `
-    <div class="todayTitle">
-      TODAY'S TRAIN
-    </div>
+// Pide que la TV no se duerma, si el navegador lo permite.
+function awake(){
+  if(navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(function(){});
+}
+document.addEventListener('visibilitychange', awake);
 
-    <div class="todayList">
-  `;
+/* ---------- Datos ---------- */
+var data = null;       // { weeks, coaches, media, items }
+var dataText = '';
+var CACHE = 'caamp-tv-horario-2';
 
-  today.forEach(c=>{
-
-    const [h,m] = c.time.split(':');
-
-    const d = new Date();
-    d.setHours(h,m,0,0);
-
-    const isPast = d < now;
-    const isNext = nextClass && c.time === nextClass.time;
-
-    const photo =
-      Array.isArray(c.photo)
-        ? c.photo[0]
-        : c.photo;
-
-    list += `
-      <div class="todayItem ${isPast ? 'past' : ''} ${isNext ? 'next' : ''}">
-
-        <img
-          src="${photo}"
-          class="todayPhoto"
-        >
-
-        <div class="todayInfo">
-          <div class="todayCoach">
-            ${c.coach}
-          </div>
-
-          <div class="todayClass">
-            ${c.title}
-          </div>
-        </div>
-
-        <div class="todayTime">
-          ${new Date(`2000-01-01T${c.time}`)
-            .toLocaleTimeString(
-              'es-MX',
-              {
-                hour:'numeric',
-                minute:'2-digit'
-              }
-            )}
-        </div>
-
-      </div>
-    `;
+function get(path){
+  return new Promise(function(resolve, reject){
+    var timer = setTimeout(function(){ reject(new Error('Sin respuesta')); }, 15000);
+    fetch(CONFIG.url + '/rest/v1/' + path, { headers:{ apikey:CONFIG.key }, cache:'no-store' })
+      .then(function(r){ if(!r.ok) throw new Error('Error ' + r.status); return r.json(); })
+      .then(function(j){ clearTimeout(timer); resolve(j); }, function(e){ clearTimeout(timer); reject(e); });
   });
-
-  list += `</div>`;
-
-  content.innerHTML = list;
-
-  return;
 }
 
-if(diff <= 300){
-
-  document.body.classList.add('green-mode');
-
-  content.innerHTML = `
-<div class="backgroundCoach"
-style="background-image:url('${nextClass.photo}')"></div>
-
-<div class="overlay"></div>
-
-<div class="foreground">
-
-  <div class="label">PRÓXIMA CLASE</div>
-
-  <div class="class">
-    ${nextClass.title}
-  </div>
-
-  <div class="focus">
-    ${nextClass.focus}
-  </div>
-
-  <div class="coach">
-    ${nextClass.coach}
-  </div>
-
-  <div class="classTime">
-    ${new Date(`2000-01-01T${nextClass.time}`).toLocaleTimeString('es-MX',{
-      hour:'numeric',
-      minute:'2-digit'
-    })}
-  </div>
-
-  <div class="countLabel">
-    COMIENZA EN
-  </div>
-
-  <div class="countdown">
-    ${countdownText}
-  </div>
-
-</div>
-`;
-
-}else{
-
-  content.innerHTML = `
-<div class="backgroundCoach"
-style="background-image:url('${nextClass.photo}')"></div>
-
-<div class="overlay"></div>
-
-<div class="foreground">
-
-  <div class="label">PRÓXIMA CLASE</div>
-
-  <div class="class">
-    ${nextClass.title}
-  </div>
-
-  <div class="focus">
-    ${nextClass.focus}
-  </div>
-
-  <div class="coach">
-    ${nextClass.coach}
-  </div>
-
-  <div class="classTime">
-    ${new Date(`2000-01-01T${nextClass.time}`).toLocaleTimeString('es-MX',{
-      hour:'numeric',
-      minute:'2-digit'
-    })}
-  </div>
-
-  <div class="countLabel">
-    COMIENZA EN
-  </div>
-
-  <div class="countdown">
-    ${countdownText}
-  </div>
-
-</div>
-`;
-
+// La semana que toca en esa fecha. Si no se ha publicado, repite la última publicada.
+function weekFor(weeks, t){
+  var m = monday(t);
+  for(var i = 0; i < weeks.length; i++){
+    if(monday(Date.parse(weeks[i].week_start + 'T00:00:00Z')) <= m) return weeks[i];
+  }
+  return null;
 }
-}  
-  function showLogoRain(){
 
-  const rain = document.getElementById('logoRain');
-  if(!rain) return;
+function load(){
+  return Promise.all([
+    get('weekly_schedules?select=id,week_start&published=eq.true&order=week_start.desc,id'),
+    get('coaches?select=id,name,photo_url&order=name'),
+    get('media?select=*&active=eq.true&order=created_at')
+  ]).then(function(r){
+    var d = { weeks:r[0], coaches:r[1], media:r[2], items:[] }, ids = [];
+    [weekFor(d.weeks, now()), weekFor(d.weeks, now() + 7*DAY)].forEach(function(w){
+      if(w && ids.indexOf(w.id) < 0) ids.push(w.id);
+    });
+    if(!ids.length) return d;
+    return get('schedule_items?select=*,classes(name,display_name)&schedule_id=in.(' + ids.join(',') + ')&order=start_time,id')
+      .then(function(items){ d.items = items; return d; });
+  })
+  .then(function(d){ use(d, true); })
+  .catch(function(e){ console.error('No se pudo actualizar; sigue el último horario guardado.', e); });
+}
+function use(d, save){
+  var text = JSON.stringify(d);
+  if(text === dataText) return;
+  data = d; dataText = text; drawn = '';
+  if(save){ try{ localStorage.setItem(CACHE, text); }catch(e){} }
+  tick();
+}
 
-  rain.innerHTML = '';
-  rain.classList.add('show');
+function classesOn(t){
+  if(!data) return [];
+  var d = midnight(t), name = DAYS[new Date(d).getUTCDay()], week = weekFor(data.weeks, t);
+  if(!week) return [];
+  return data.items.filter(function(i){ return i.schedule_id === week.id && i.day === name; }).map(function(i){
+    var p = i.start_time.split(':'), start = d + (+p[0]*60 + +p[1]) * 60000;
+    var team = [i.coach_id, i.coach2_id].map(function(id){
+      return data.coaches.filter(function(c){ return c.id === id; })[0];
+    }).filter(Boolean);
+    return {
+      id:i.id, start:start, end:start + (i.duration || 55) * 60000,
+      name:(i.classes && (i.classes.display_name || i.classes.name)) || 'Clase',
+      coach:team.map(function(c){ return c.name; }).join(' + '),
+      photos:team.map(function(c){ return c.photo_url || ''; }),
+      focus:(i.notes || '').trim() || CONFIG.focus[name] || '',
+      note:(i.notes || '').trim()
+    };
+  });
+}
 
-  const interval = setInterval(()=>{
-    for(let i=0;i<12;i++){
-      const img = document.createElement('img');
-      img.src = './logo.png';
-      img.className = 'fallingLogo';
-      img.style.left = Math.random()*1800 + 'px';
-      img.style.top = '-150px';
-      img.style.width = (20 + Math.random()*25) + 'px';
-      img.style.animationDuration =
-        (5 + Math.random()*5) + 's';
+/* ---------- Fotos ---------- */
+// Reduce cada foto una sola vez: hay originales de 20 megapíxeles que traban la TV.
+var photos = {};
+function photo(url, done){
+  if(!url) return;
+  var p = photos[url];
+  if(p){ if(p.src) done(p.src); else p.wait.push(done); return; }
+  p = photos[url] = { src:null, wait:[done] };
+  var finish = function(src){ p.src = src; p.wait.forEach(function(f){ f(src); }); p.wait = []; };
+  var img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = function(){
+    var k = Math.min(1, 1080 / img.naturalWidth);
+    if(k === 1) return finish(url);
+    try{
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth*k); c.height = Math.round(img.naturalHeight*k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(function(b){ finish(b ? URL.createObjectURL(b) : url); }, 'image/jpeg', .88);
+    }catch(e){ finish(url); }
+  };
+  img.onerror = function(){ delete photos[url]; };   // se reintenta en el siguiente dibujo
+  img.src = url;
+}
 
-      rain.appendChild(img);
+/* ---------- Dibujo ---------- */
+var drawn = '';
+function rowsHTML(list, t, next){
+  var tight = list.length > 9 ? ' tight' : '';
+  return '<div class="rows">' + list.map(function(c){
+    var st = c.end <= t ? 'past' : c.start <= t ? 'now' : (next && c.id === next.id ? 'next' : '');
+    var tag = st === 'now' ? 'EN CURSO' : st === 'next' ? 'SIGUE' : '';
+    return '<div class="row ' + st + tight + '"><div class="hour">' + clockHTML(c.start) + '</div>' +
+      c.photos.map(function(u){ return '<div class="face" data-photo="' + esc(u) + '"></div>'; }).join('') +
+      '<div class="info"><div class="name">' + esc(c.name) + '</div><div class="sub">' + esc(c.coach) + (c.note ? ' • ' + esc(c.note) : '') + '</div></div>' +
+      '<div class="tag">' + tag + '</div></div>';
+  }).join('') + '</div>';
+}
+function faces(el){
+  [].forEach.call(el.querySelectorAll('[data-photo]'), function(f){
+    photo(f.getAttribute('data-photo'), function(src){ f.style.backgroundImage = 'url("' + src + '")'; });
+  });
+}
+function show(name){
+  ['class','list','bye'].forEach(function(v){ $('v-' + v).classList.toggle('on', v === name); });
+}
 
-      img.addEventListener('animationend',()=>{
-        img.remove();
-      });
+function drawClass(c, live){
+  $('hero').innerHTML =
+    '<div class="label">' + (live ? 'EN CURSO' : 'PRÓXIMA CLASE') + '</div>' +
+    '<div class="class" id="name">' + esc(c.name) + '</div>' +
+    '<div class="focus">' + esc(c.focus) + '</div>' +
+    '<div class="who"><span>' + esc(c.coach) + '</span><span>' + clockText(c.start) + '</span></div>';
+  var el = $('name'), size = 190;
+  el.style.fontSize = size + 'px';
+  while(el.scrollWidth > 940 && size > 70){ size -= 6; el.style.fontSize = size + 'px'; }
+
+  var who = document.querySelector('.who span'), w = 62;
+  while(who.scrollWidth > 560 && w > 34){ w -= 2; who.style.fontSize = w + 'px'; }
+
+  var box = $('photos'), urls = c.photos.join('|');
+  if(box.getAttribute('data-urls') === urls && box.querySelectorAll('.on').length === c.photos.length) return;
+  box.setAttribute('data-urls', urls);
+  box.classList.toggle('duo', c.photos.length > 1);
+  box.innerHTML = c.photos.map(function(){ return '<div class="photo"></div>'; }).join('');
+  c.photos.forEach(function(u, i){
+    var ph = box.children[i];
+    photo(u, function(src){ ph.style.backgroundImage = 'url("' + src + '")'; ph.classList.add('on'); });
+  });
+}
+
+function drawBye(t, had){
+  var next = [], when = 0;
+  for(var i = 1; i <= 7 && !next.length; i++){ when = t + i*DAY; next = classesOn(when); }
+  var d = new Date(when), first = i === 2;   // i ya avanzó uno
+  var title = !data ? 'CARGANDO<br>HORARIO' : had ? 'THANK YOU<br>FOR<br>TRAINING' : 'HOY NO<br>HAY CLASES';
+  $('v-bye').innerHTML = '<h1>' + title + '</h1>' +
+    (next.length ? '<div class="after"><div class="label">' + (first ? 'MAÑANA' : DAYS[d.getUTCDay()].toUpperCase() + ' ' + d.getUTCDate()) + '</div>' + rowsHTML(next, t, null) + '</div>' : '') +
+    '<div class="foot"><span>@caampst</span><span>TRAIN • EVOLVE • BELONG</span></div>';
+  faces($('v-bye'));
+}
+
+function countHTML(ms){
+  var s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600);
+  if(h) return h + '<small>h</small>' + pad(Math.floor(s % 3600 / 60)) + '<small>min</small>';
+  return Math.floor(s / 60) + ':' + pad(s % 60);
+}
+function set(id, html){ var e = $(id); if(e._h !== html){ e._h = html; e.innerHTML = html; } }
+
+/* ---------- Orden de las vistas ---------- */
+var step = -1, stepEnds = 0, stepMode = '', adIndex = -1;
+function adsToday(){
+  var today = new Date(now()).toISOString().slice(0, 10);
+  return ((data && data.media) || []).filter(function(m){
+    return m.url && !broken[m.url] && (!m.starts_on || m.starts_on <= today) && (!m.ends_on || m.ends_on >= today);
+  });
+}
+function advance(){ stepEnds = 0; }
+function viewNow(mode, calm){
+  var cycle = mode === 'bye' ? CONFIG.cycleBye : CONFIG.cycle, t = Date.now();
+  if(params.get('vista')){
+    var v = params.get('vista');
+    if(v === 'ad' && !$('ad').firstChild && adsToday().length){ adIndex++; startAd(adsToday()[adIndex % adsToday().length]); }
+    return v;
+  }
+  if(mode !== stepMode || calm){ stepMode = mode; step = 0; stepEnds = t + cycle[0][1] * 1000; return cycle[0][0]; }
+  if(t >= stepEnds){
+    for(var i = 0; i < cycle.length; i++){
+      step = (step + 1) % cycle.length;
+      if(cycle[step][0] !== 'ad'){ stepEnds = t + cycle[step][1] * 1000; break; }
+      var ads = adsToday();
+      if(ads.length){
+        adIndex = (adIndex + 1) % ads.length;
+        stepEnds = t + startAd(ads[adIndex]) * 1000;
+        break;
+      }
     }
-  },120);
-
-  setTimeout(()=>{
-    clearInterval(interval);
-    rain.classList.remove('show');
-    rain.innerHTML = '';
-  },30000);
+  }
+  return cycle[step][0];
 }
 
+/* ---------- Anuncios ---------- */
+var broken = {}, adLive = false;
+function startAd(m){
+  var box = $('ad'), el;
+  clearAd();
+  var fail = function(){
+    if(el.parentNode !== box) return;
+    broken[m.url] = true; setTimeout(function(){ delete broken[m.url]; }, 600000);
+    advance(); tick();
+  };
+  if(m.type === 'video'){
+    el = document.createElement('video');
+    el.muted = true; el.defaultMuted = true; el.autoplay = true; el.setAttribute('playsinline', '');
+    el.onended = function(){ if(el.parentNode === box){ advance(); tick(); } };
+  }else{
+    el = new Image();
+  }
+  el.onerror = fail;
+  el.src = m.url;
+  box.appendChild(el);
+  if(m.type === 'video'){ var p = el.play(); if(p && p.catch) p.catch(function(e){ if(e.name === 'NotSupportedError') fail(); }); }
+  return m.type === 'video' ? CONFIG.maxVideoSeconds : (m.seconds || 12);
+}
+function clearAd(){
+  var box = $('ad'), v = box.querySelector('video');
+  if(v){ v.onerror = v.onended = null; v.pause(); v.removeAttribute('src'); v.load(); }
+  box.innerHTML = '';
+}
+function ad(on){
+  if(on === adLive) return;
+  adLive = on;
+  $('ad').classList.toggle('on', on);
+  if(!on) setTimeout(function(){ if(!adLive) clearAd(); }, 900);
+}
 
+function tick(){
+  var t = now(), d = new Date(t), today = classesOn(t);
+  set('time', clockHTML(t));
+  set('date', DAYS[d.getUTCDay()].toLowerCase() + ', ' + d.getUTCDate() + ' de ' + MONTHS[d.getUTCMonth()]);
 
-const screen = document.querySelector('.screen');
+  var live = today.filter(function(c){ return c.start <= t && t < c.end; })[0] || null;
+  var next = today.filter(function(c){ return c.start > t; })[0] || null;
+  var main = next || live;
 
-screen.style.left = "0";
-screen.style.top = "0";
-screen.style.transform = "rotate(90deg) scale(0.55) translateY(-100%)";
-loadSchedule();
-setInterval(loadSchedule,30000);
+  if(!main){
+    var bv = viewNow('bye', false);
+    $('panel').classList.add('hide'); rain(false); ad(bv === 'ad');
+    var k = 'bye|' + midnight(t) + '|' + today.length + '|' + !!data;
+    if(drawn !== k){ drawn = k; drawBye(t, today.length > 0); }
+    show('bye');
+    return;
+  }
 
-update();
-setInterval(update,1000);
+  var left = next ? next.start - t : live.end - t;
+  var view = viewNow('day', !!next && left <= CONFIG.calmMinutes * 60000);
 
+  var key = 'day|' + main.id + '|' + (live ? live.id : '') + '|' + midnight(t);
+  if(drawn !== key){
+    drawn = key;
+    drawClass(main, !next);
+    $('list').innerHTML = '<div class="title">TODAY’S TRAIN</div>' + rowsHTML(today, t, next);
+    faces($('list'));
+  }
+  rain(view === 'rain');
+  ad(view === 'ad');
+  if(view === 'class' || view === 'list') show(view);
+
+  $('panel').classList.remove('hide');
+  $('panel').classList.toggle('go', !!next && left <= CONFIG.greenMinutes * 60000);
+  set('cap', next ? 'COMIENZA EN' : 'TERMINA EN');
+  set('count', countHTML(left));
+  set('current', next && live ? '<b>EN CURSO</b>' + esc(live.name) + ' con ' + esc(live.coach) + ', termina ' + clockText(live.end) : '');
+}
+
+function rain(on){
+  var r = $('rain');
+  if(on === r.classList.contains('on')) return;
+  r.classList.toggle('on', on);
+  if(!on){ setTimeout(function(){ if(!r.classList.contains('on')) r.innerHTML = ''; }, 900); return; }
+  var html = '';
+  for(var i = 0; i < 46; i++){
+    var dur = 6 + Math.random()*6;
+    html += '<img src="./logo.png" alt="" style="left:' + (Math.random()*1020 - 20).toFixed(0) + 'px;width:' + (50 + Math.random()*90).toFixed(0) +
+      'px;animation-duration:' + dur.toFixed(1) + 's;animation-delay:-' + (Math.random()*dur).toFixed(1) + 's">';
+  }
+  r.innerHTML = html;
+}
+
+/* ---------- Arranque ---------- */
+fit();
+try{ var saved = localStorage.getItem(CACHE); if(saved) use(JSON.parse(saved), false); }catch(e){}
+tick();
+load();
+awake();
+setInterval(tick, 1000);
+setInterval(load, CONFIG.refreshSeconds * 1000);
+
+// Se recarga sola de madrugada para tomar la versión más nueva del sitio.
+var opened = Date.now();
+setInterval(function(){
+  if(new Date(now()).getUTCHours() === 3 && Date.now() - opened > 7200000 && navigator.onLine) location.reload();
+}, 600000);
 </script>
-
 </body>
 </html>
