@@ -404,7 +404,7 @@ function drawProgress(c, next, warm, closes){
   $('v-progress').innerHTML =
     '<div class="prog' + (warm ? ' warm' : '') + '">' +
       '<div class="state">' + (warm ? 'WARM UP' : 'CLASE EN CURSO') + '</div>' +
-      '<h1>' + (warm ? 'AÚN<br>PUEDES<br>ENTRAR' : 'YA NO<br>SE PUEDE<br>ENTRAR') + '</h1>' +
+      '<h1>' + (warm ? 'AÚN<br>PUEDES<br>ENTRAR' : 'THE DOOR<br>IS CLOSED') + '</h1>' +
       '<div class="msg">' + msg + '</div>' +
       '<div class="what">' + c.photos.map(function(u){ return '<div class="face' + (u ? '' : ' none') + '" data-photo="' + esc(u) + '"></div>'; }).join('') +
         '<div><div class="name">' + esc(c.name) + '</div><div class="sub">' + esc(c.coach) + (c.focus ? ' • ' + esc(c.focus) : '') + '</div></div></div>' +
