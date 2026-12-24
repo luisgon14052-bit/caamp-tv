@@ -55,7 +55,8 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
     linear-gradient(to bottom,rgba(0,0,0,.86) 0,rgba(0,0,0,.6) 210px,rgba(0,0,0,0) 430px),
     linear-gradient(to top,#000 0,rgba(0,0,0,.93) 230px,rgba(0,0,0,.6) 470px,rgba(0,0,0,0) 800px);
 }
-.hero .label{display:block}
+.hero .label{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap}
+.hero .label b{font-weight:600;letter-spacing:2px;color:#fff}
 .hero{position:absolute;left:70px;right:70px;bottom:480px}
 .label{font-size:36px;letter-spacing:7px;color:var(--green)}
 .class{display:inline-block;margin-top:16px;line-height:.92;text-transform:uppercase;letter-spacing:-4px;white-space:nowrap;margin-left:-6px}
@@ -91,6 +92,11 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
 .row .name{font-size:38px;line-height:1.05;text-transform:uppercase;white-space:nowrap}
 .row .sub{font-size:27px;color:var(--soft);margin-top:6px;white-space:nowrap}
 .row .tag{font-size:25px;letter-spacing:2px;margin-left:20px;white-space:nowrap}
+.row .head{display:flex;align-items:baseline}
+.row .head .name{flex:1;min-width:0}
+.row .tag b{font-weight:600;font-size:29px;letter-spacing:0;margin-left:16px}
+.row .tag .few{color:var(--green)}
+.row.next .tag .few{color:inherit}
 .row.past>*{opacity:.32}
 .row.now .tag{color:var(--green)}
 .row.next{background:#fff;color:#000;border-radius:22px;border-color:transparent}
@@ -194,6 +200,7 @@ var CONFIG = {
   greenMinutes: 5,      // minutos finales en verde
   calmMinutes: 10,      // en los últimos X min la clase se queda fija
   refreshSeconds: 30,   // cada cuánto busca cambios
+  placesUrl: 'https://www.caampstudio.mx/api/lugares',   // lugares libres en Boost
   controlSeconds: 4,    // cada cuánto revisa las órdenes del panel
 
   // Orden de las vistas, en segundos. 'ad' pasa el siguiente anuncio (si hay).
@@ -344,6 +351,27 @@ function classesOn(t){
   });
 }
 
+/* ---------- Lugares libres ---------- */
+// Los mismos que el sitio web. Si dejan de llegar se esconden, para no enseñar un dato viejo.
+var places = {}, placesAt = 0;
+function loadPlaces(){
+  fetch(CONFIG.placesUrl)
+    .then(function(r){ if(!r.ok) throw new Error('Error ' + r.status); return r.json(); })
+    .then(function(j){ places = j.places || {}; placesAt = Date.now(); })
+    .catch(function(){});
+}
+function placesText(c){
+  if(Date.now() - placesAt > 300000) return '';
+  var day = new Date(c.start).toISOString().slice(0, 10), best = 11, free;
+  Object.keys(places).forEach(function(k){
+    var gap = Math.abs(Date.parse(k + ':00Z') - c.start) / 60000;
+    if(k.slice(0, 10) === day && gap < best){ best = gap; free = places[k]; }
+  });
+  if(typeof free !== 'number') return '';
+  return free === 0 ? 'Llena' : free > 5 ? 'Hay lugares' : free === 1 ? 'Queda 1 lugar' : 'Quedan ' + free + ' lugares';
+}
+function placesOn(t){ return classesOn(t).map(placesText).join(','); }
+
 /* ---------- Fotos ---------- */
 // Reduce cada foto una sola vez: hay originales de 20 megapíxeles que traban la TV.
 var photos = {};
@@ -376,10 +404,12 @@ function rowsHTML(list, t, next, limit){
   return '<div class="rows">' + list.map(function(c){
     var st = c.end <= t ? 'past' : c.start <= t ? 'now' : (next && c.id === next.id ? 'next' : '');
     var tag = st === 'now' ? 'EN CURSO' : st === 'next' ? 'SIGUE' : '';
+    var free = c.start > t ? placesText(c) : '';
     return '<div class="row ' + st + tight + '"><div class="hour">' + clockHTML(c.start) + '</div>' +
       c.photos.map(function(u){ return '<div class="face' + (u ? '' : ' none') + '" data-photo="' + esc(u) + '"></div>'; }).join('') +
-      '<div class="info"><div class="name">' + esc(c.name) + '</div><div class="sub">' + esc(c.coach) + (c.note ? ' • ' + esc(c.note) : '') + '</div></div>' +
-      '<div class="tag">' + tag + '</div></div>';
+      '<div class="info"><div class="head"><div class="name">' + esc(c.name) + '</div>' +
+      '<div class="tag">' + tag + (free ? '<b' + (free === 'Llena' ? '' : ' class="few"') + '>' + free.replace(/(\d) lugar(es)?/, '$1') + '</b>' : '') + '</div></div>' +
+      '<div class="sub">' + esc(c.coach) + (c.note ? ' • ' + esc(c.note) : '') + '</div></div></div>';
   }).join('') + '</div>';
 }
 function faces(el){
@@ -390,7 +420,7 @@ function faces(el){
 // Achica los textos largos.
 function fitRows(el){
   [].forEach.call(el.querySelectorAll('.row .name, .row .sub'), function(e){
-    var max = e.parentNode.clientWidth, size = parseFloat(getComputedStyle(e).fontSize);
+    var max = e.clientWidth, size = parseFloat(getComputedStyle(e).fontSize);
     if(max && e.scrollWidth > max) e.style.fontSize = Math.max(18, Math.floor(size * max / e.scrollWidth)) + 'px';
   });
 }
@@ -400,7 +430,7 @@ function show(name){
 
 function drawClass(c, live){
   $('hero').innerHTML =
-    '<div class="label">' + (live ? 'EN CURSO' : 'PRÓXIMA CLASE') + '</div>' +
+    '<div class="label">' + (live ? 'EN CURSO' : 'PRÓXIMA CLASE') + '<b>' + (live ? '' : placesText(c).toUpperCase()) + '</b></div>' +
     '<div class="class" id="name">' + esc(c.name) + '</div>' +
     '<div class="focus">' + esc(c.focus) + '</div>' +
     '<div class="who"><span>' + esc(c.coach) + '</span><span>' + clockText(c.start) + '</span></div>';
@@ -583,7 +613,8 @@ function tick(){
   if(!main){
     var bv = viewNow('bye', null);
     $('panel').classList.add('hide'); rain(bv === 'rain'); ad(bv === 'ad');
-    var k = 'bye|' + midnight(t) + '|' + today.length + '|' + !!data;
+    var soon = [1,2,3,4,5,6,7].map(function(i){ return placesOn(t + i*DAY); }).join('|');
+    var k = 'bye|' + midnight(t) + '|' + today.length + '|' + !!data + '|' + soon;
     if(drawn !== k){ drawn = k; drawBye(t, today.length > 0); }
     show('bye');
     return;
@@ -595,7 +626,7 @@ function tick(){
   var view = viewNow(live ? 'live' : 'day', warm ? 'progress' : calm ? 'class' : null);
   if(view === 'progress' && !live) view = 'class';
 
-  var key = 'day|' + main.id + '|' + (live ? live.id : '') + '|' + warm + '|' + midnight(t);
+  var key = 'day|' + main.id + '|' + (live ? live.id : '') + '|' + warm + '|' + midnight(t) + '|' + placesOn(t);
   if(drawn !== key){
     drawn = key;
     drawClass(main, !next);
@@ -638,6 +669,8 @@ load();
 awake();
 setInterval(tick, 1000);
 setInterval(load, CONFIG.refreshSeconds * 1000);
+loadPlaces();
+setInterval(loadPlaces, 60000);
 control();
 setInterval(control, CONFIG.controlSeconds * 1000);
 
