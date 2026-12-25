@@ -144,6 +144,43 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
 .after .label{margin-bottom:26px}
 .foot{position:absolute;left:70px;right:70px;bottom:64px;display:flex;justify-content:space-between;font-size:28px;color:var(--soft);letter-spacing:1px}
 
+/* ---------- Mensajes de clientes ---------- */
+#v-thanks{overflow:hidden;background:#00210e}
+.th-bg{position:absolute;top:-500px;left:-500px;width:2080px;height:3000px;will-change:transform;animation:thbg 38s ease-in-out infinite alternate;
+  background:
+    radial-gradient(closest-side,rgba(0,200,83,.95),rgba(0,200,83,0)) 0 300px/1500px 1500px no-repeat,
+    radial-gradient(closest-side,rgba(0,98,255,.85),rgba(0,98,255,0)) 900px 0/1300px 1300px no-repeat,
+    radial-gradient(closest-side,rgba(74,43,255,.8),rgba(74,43,255,0)) 700px 1300px/1500px 1500px no-repeat,
+    radial-gradient(closest-side,rgba(255,61,110,.75),rgba(255,61,110,0)) 100px 1500px/1200px 1200px no-repeat}
+.th-bg.b{animation-duration:27s;animation-direction:alternate-reverse;opacity:.7;transform-origin:50% 50%}
+@keyframes thbg{from{transform:translate(-240px,-220px) rotate(-14deg)}to{transform:translate(240px,240px) rotate(16deg)}}
+.th-top{position:absolute;z-index:2;top:262px;left:70px;right:70px;display:flex;align-items:center;justify-content:space-between}
+.th-top h1{font-size:104px;line-height:.95;letter-spacing:-3px}
+.th-top p{font-size:34px;line-height:1.2;margin-top:18px}
+.th-qr{flex:none;width:236px;margin-left:30px;background:#fff;border-radius:24px;padding:4px}
+.th-qr svg{display:block;width:100%}
+.th-box{position:absolute;left:50px;right:50px;top:590px;bottom:440px;transition:opacity .9s ease}
+.th-box.full{bottom:70px}
+.th-box.dim{opacity:.28}
+.th-float{position:absolute;top:0;left:0;right:0;bottom:0;animation:thf 7s ease-in-out infinite alternate}
+.th-float.f1{animation-duration:9s;animation-direction:alternate-reverse}
+.th-float.f2{animation-duration:11s;animation-delay:-4s}
+@keyframes thf{from{transform:translate(-7px,9px)}to{transform:translate(8px,-9px)}}
+.th-m{position:absolute;transition:transform 1s cubic-bezier(.2,.9,.3,1),opacity .6s}
+.th-m.off{opacity:0}
+.th-i{display:flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background:#fff;color:#00210e;line-height:1}
+.th-t{background:#fff;color:#00210e}
+.th-t small{display:block;color:#3f5a49}
+.th-t p,.th-big p{overflow-wrap:break-word;word-wrap:break-word}
+.th-big{position:absolute;z-index:3;left:50px;right:50px;top:590px;bottom:440px;display:flex;align-items:center;justify-content:center}
+.th-big.full{bottom:70px}
+.th-card{width:100%;transform-origin:50% 50%;opacity:0;transition:transform 1.1s cubic-bezier(.2,1,.3,1),opacity .35s}
+.th-card.on{opacity:1}
+.th-card .th-t{border-radius:64px 64px 64px 16px;padding:54px 60px 60px}
+.th-card .th-w{display:flex;align-items:center;margin-top:34px;font-size:60px}
+.th-card .th-i{width:128px;height:128px;font-size:66px;margin-right:28px;background:#b6ff5c}
+.th-none{position:absolute;left:20px;right:20px;top:36%;text-align:center;font-size:60px;line-height:1.15}
+
 /* ---------- Anuncios ---------- */
 .ad{position:absolute;z-index:8;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
 .ad.on{opacity:1;visibility:visible;transition:opacity .8s ease}
@@ -174,6 +211,11 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
   <div class="view" id="v-list"><div class="list" id="list"></div></div>
   <div class="view" id="v-progress"></div>
   <div class="view bye" id="v-bye"></div>
+  <div class="view" id="v-thanks">
+    <div class="th-bg"></div><div class="th-bg b"></div>
+    <div class="th-top"><div><h1>GRACIAS<br>POR 2026</h1><p>Escribe tu mensaje en<br>caampstudio.mx/gracias</p></div><div class="th-qr"><svg viewBox="0 0 33 33" shape-rendering="crispEdges"><path d="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM12 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM27 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM17 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM22 10h1v1h-1zM26 10h1v1h-1zM29 10h1v1h-1zM4 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM27 11h1v1h-1zM30 11h1v1h-1zM2 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM16 12h1v1h-1zM24 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM29 13h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM19 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM27 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM13 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM30 15h1v1h-1zM4 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM3 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM27 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM18 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM30 19h1v1h-1zM2 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM19 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM29 20h1v1h-1zM30 20h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM27 21h1v1h-1zM29 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM13 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM22 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM19 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM29 24h1v1h-1zM30 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM29 25h1v1h-1zM30 25h1v1h-1zM2 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM30 26h1v1h-1zM2 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM26 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM2 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM22 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM30 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM19 29h1v1h-1zM22 29h1v1h-1zM24 29h1v1h-1zM26 29h1v1h-1zM29 29h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1z"/></svg></div></div>
+    <div class="th-box" id="thBox"></div><div class="th-big" id="thBig"></div>
+  </div>
 
   <div class="panel hide" id="panel"><div class="in">
     <div class="cap" id="cap"></div>
@@ -202,11 +244,13 @@ var CONFIG = {
   refreshSeconds: 30,   // cada cuánto busca cambios
   placesUrl: 'https://www.caampstudio.mx/api/lugares',   // lugares libres en Boost
   controlSeconds: 4,    // cada cuánto revisa las órdenes del panel
+  thanksSeconds: 10,    // cada cuánto busca mensajes nuevos de clientes
+  thanksHold: 9,        // segundos que se queda cada mensaje en grande
 
   // Orden de las vistas, en segundos. 'ad' pasa el siguiente anuncio (si hay).
-  cycle:    [['class',45],['ad'],['list',30],['ad'],['class',45],['list',30],['rain',20]],
-  cycleLive: [['progress',40],['ad'],['list',25],['class',30],['ad'],['progress',40],['rain',15]],   // con una clase en curso
-  cycleBye: [['bye',60],['ad']],      // cuando ya no hay clases
+  cycle:    [['class',45],['ad'],['list',30],['thanks',60],['ad'],['class',45],['list',30],['rain',20]],
+  cycleLive: [['progress',40],['ad'],['list',25],['thanks',60],['class',30],['ad'],['progress',40],['rain',15]],   // con una clase en curso
+  cycleBye: [['bye',45],['thanks',90],['ad']],      // cuando ya no hay clases
   maxVideoSeconds: 90,
 
   // Se usa en Strength cuando la clase no tiene "Enfoque" escrito en el panel
@@ -425,7 +469,7 @@ function fitRows(el){
   });
 }
 function show(name){
-  ['class','list','progress','bye'].forEach(function(v){ $('v-' + v).classList.toggle('on', v === name); });
+  ['class','list','progress','bye','thanks'].forEach(function(v){ $('v-' + v).classList.toggle('on', v === name); });
 }
 
 function drawClass(c, live){
@@ -519,6 +563,7 @@ function order(c){
     clearAd();
     manual = { view:c.view, media:c.media_id, hold:c.hold, ends:Date.now() + 45000 };
     if(c.view === 'rain') manual.ends = Date.now() + 20000;
+    if(c.view === 'thanks') manual.ends = Date.now() + 60000;
   }
   tick();
 }
@@ -554,6 +599,7 @@ function viewNow(mode, lock){
   if(t >= stepEnds){
     for(var i = 0; i < cycle.length; i++){
       step = (step + 1) % cycle.length;
+      if(cycle[step][0] === 'thanks' && !(thanks.on && thanks.list.length)) continue;   // apagado o sin mensajes
       if(cycle[step][0] !== 'ad'){ stepEnds = t + cycle[step][1] * 1000; break; }
       var ads = adsToday();
       if(ads.length){
@@ -612,11 +658,11 @@ function tick(){
 
   if(!main){
     var bv = viewNow('bye', null);
-    $('panel').classList.add('hide'); rain(bv === 'rain'); ad(bv === 'ad');
+    $('panel').classList.add('hide'); rain(bv === 'rain'); ad(bv === 'ad'); thanksOn(bv === 'thanks', true);
     var soon = [1,2,3,4,5,6,7].map(function(i){ return placesOn(t + i*DAY); }).join('|');
     var k = 'bye|' + midnight(t) + '|' + today.length + '|' + !!data + '|' + soon;
     if(drawn !== k){ drawn = k; drawBye(t, today.length > 0); }
-    show('bye');
+    show(bv === 'thanks' ? 'thanks' : 'bye');
     return;
   }
 
@@ -637,6 +683,7 @@ function tick(){
   if(live) moveProgress(live, t, warm, closes);
   rain(view === 'rain');
   ad(view === 'ad');
+  thanksOn(view === 'thanks', false);
   if(view !== 'ad' && view !== 'rain') show(view);
 
   $('panel').classList.remove('hide');
@@ -661,6 +708,164 @@ function rain(on){
   r.innerHTML = html;
 }
 
+/* ---------- Mensajes de clientes ---------- */
+// Los aprueba el equipo en CAAMP OS > Mensajes. Las burbujas se acomodan solas según cuántas haya.
+var thanks = { on:false, version:'', list:[] }, thLive = false, thFull = false, thTimer = 0, thDrawn = '', thEls = {}, thNew = [];
+var TH_TURN = 'caamp-tv-gracias', thTurn = 0;
+try{ thTurn = +localStorage.getItem(TH_TURN) || 0; }catch(e){}
+
+function initial(name){
+  var s = String(name).trim(), c = s.codePointAt ? String.fromCodePoint(s.codePointAt(0) || 32) : s.charAt(0);
+  return c.toUpperCase();
+}
+function useThanks(list){
+  var known = {}, had = thanks.list.length;
+  thanks.list.forEach(function(m){ known[m.id] = 1; });
+  thanks.list = list;
+  thNew = thNew.filter(function(id){ return list.some(function(m){ return m.id === id; }); });
+  if(had) list.forEach(function(m){ if(!known[m.id]) thNew.push(m.id); });   // los nuevos pasan primero al centro
+  if(thLive) drawThanks();
+}
+function loadThanks(){
+  if(params.has('prueba')) return;
+  get('rpc/tv_thanks?p_since=' + encodeURIComponent(thanks.version)).then(function(r){
+    thanks.on = !!r.on; thanks.version = r.version;
+    if(r.messages) useThanks(r.messages);
+  }).catch(function(){});
+}
+
+// Acomoda las burbujas en renglones con ese tamaño de letra. Regresa null si no caben.
+function thPack(list, W, H, size, wide){
+  var ruler = $('thRuler'), gap = size * .55, rows = [], row = null, x = 0, y = 0;
+  var sizes = list.map(function(m){
+    ruler.innerHTML = thBubble(m, size, W, wide);
+    return [Math.ceil(ruler.firstChild.offsetWidth) + 2, ruler.firstChild.offsetHeight];
+  });
+  for(var i = 0; i < list.length; i++){
+    var w = sizes[i][0], h = sizes[i][1];
+    if(!row || x + w > W){ row = { items:[], w:0, h:0 }; rows.push(row); x = 0; }
+    row.items.push([i, w, h]); x += w + gap; row.w = x - gap; row.h = Math.max(row.h, h);
+  }
+  var total = rows.reduce(function(a, r){ return a + r.h + gap; }, -gap);
+  if(total > H) return null;
+  var out = [], extra = Math.min((H - total) / (rows.length + 1), size * 1.4);
+  y = (H - total - extra * (rows.length - 1)) / 2;
+  rows.forEach(function(r){
+    var free = W - r.w, px = free * (r.items.length > 1 ? .2 : .5), add = r.items.length > 1 ? free * .6 / (r.items.length - 1) : 0;
+    if(r.items.length === 1 && rows.length > 1) px = free * (rows.indexOf(r) % 2 ? .78 : .22);
+    r.items.forEach(function(it){ out[it[0]] = { x:px, y:y + (r.h - it[2]) / 2, w:it[1], h:it[2] }; px += it[1] + gap + add; });
+    y += r.h + gap + extra;
+  });
+  return out;
+}
+function thBubble(m, size, W, wide){
+  var a = Math.round(size * 1.9), max = Math.round(Math.min(W - a - size, size * wide));
+  return '<div style="display:inline-flex;align-items:flex-end;font-size:' + size + 'px;line-height:1.2">' +
+    '<div class="th-i" style="width:' + a + 'px;height:' + a + 'px;font-size:' + size + 'px;margin-right:' + Math.round(size * .35) + 'px">' + esc(initial(m.name)) + '</div>' +
+    '<div class="th-t" style="max-width:' + max + 'px;padding:' + Math.round(size * .55) + 'px ' + Math.round(size * .8) + 'px ' + Math.round(size * .65) + 'px;border-radius:' + size + 'px ' + size + 'px ' + size + 'px ' + Math.round(size * .25) + 'px">' +
+    '<small style="font-size:' + Math.round(size * .76) + 'px">' + esc(m.name) + '</small><p>' + esc(m.message) + '</p></div></div>';
+}
+function drawThanks(){
+  var box = $('thBox'), W = box.clientWidth, H = box.clientHeight, list = thanks.list;
+  var key = [thFull, W, H, thanks.version, list.length].join('|');
+  if(!W || key === thDrawn) return;
+  thDrawn = key;
+  if(!box.firstChild){
+    box.innerHTML = '<div class="th-float f0"></div><div class="th-float f1"></div><div class="th-float f2"></div>' +
+      '<div id="thRuler" style="position:absolute;visibility:hidden;left:0;top:0;width:' + W + 'px"></div>';
+    thEls = {};
+  }
+  var none = box.querySelector('.th-none');
+  if(none) none.parentNode.removeChild(none);
+  if(!list.length) box.insertAdjacentHTML('beforeend', '<div class="th-none">Sé la primera persona<br>en escribir.</div>');
+  // La letra más grande con la que caben todos; si queda ilegible, cada persona es un punto con su inicial.
+  var size = 0, spots = null, dots = false, wide = 15;
+  if(list.length <= 90){
+    [15, 19, 24].forEach(function(k){
+      for(var lo = Math.max(22, size + 1), hi = 56; lo <= hi;){
+        var mid = (lo + hi) >> 1, p = thPack(list, W, H, mid, k);
+        if(p){ size = mid; spots = p; wide = k; lo = mid + 1; }else hi = mid - 1;
+      }
+    });
+  }
+  if(!spots){
+    dots = true;
+    var d = Math.min(150, Math.sqrt(W * H / Math.max(1, list.length) / .87)), cols, rows;
+    for(;; d *= .985){ cols = Math.floor((W - d / 2) / d); rows = Math.floor((H - d) / (d * .87)) + 1; if(cols * rows >= list.length) break; }
+    rows = Math.ceil(list.length / cols); size = d * .86;
+    spots = list.map(function(m, i){ var r = Math.floor(i / cols); return { x:(W - (cols + .5) * d) / 2 + (i % cols + (r % 2 ? .5 : 0)) * d, y:(H - (rows - 1) * d * .87 - d) / 2 + r * d * .87, w:size, h:size }; });
+  }
+  $('thRuler').innerHTML = '';
+  var seen = {}, layers = box.querySelectorAll('.th-float');
+  list.forEach(function(m, i){
+    var e = thEls[m.id], fresh = !e, s = spots[i], html = dots
+      ? '<div class="th-i" style="width:' + size + 'px;height:' + size + 'px;font-size:' + size * .5 + 'px">' + esc(initial(m.name)) + '</div>'
+      : thBubble(m, size, W, wide);
+    seen[m.id] = 1;
+    if(fresh){
+      e = thEls[m.id] = document.createElement('div');
+      e.className = 'th-m';
+      e.style.transitionDelay = Math.min(i * 40, 1400) + 'ms';
+      e.style.transform = 'translate(' + s.x + 'px,' + (H + 500) + 'px)';
+      layers[dots ? 0 : i % 3].appendChild(e);
+      e.offsetWidth;
+      setTimeout(function(){ e.style.transitionDelay = '0s'; }, 2600);
+    }
+    if(e._h !== html){ e._h = html; e.innerHTML = html; }
+    e._s = s;
+    e.style.width = s.w + 'px';
+    e.style.transform = 'translate(' + s.x.toFixed(1) + 'px,' + s.y.toFixed(1) + 'px)';
+  });
+  Object.keys(thEls).forEach(function(id){ if(!seen[id]){ thEls[id].parentNode.removeChild(thEls[id]); delete thEls[id]; } });
+}
+// Una burbuja crece al centro, se queda para que se lea y regresa a su lugar.
+function growThanks(){
+  if(!thLive) return;
+  var list = thanks.list, m = null;
+  if(thNew.length){ var id = thNew.shift(); m = list.filter(function(x){ return x.id === id; })[0]; }
+  if(!m && list.length){ m = list[thTurn % list.length]; thTurn = (thTurn + 1) % list.length; try{ localStorage.setItem(TH_TURN, thTurn); }catch(e){} }
+  if(!m || !thEls[m.id]){ thTimer = setTimeout(growThanks, 3000); return; }
+  var el = thEls[m.id], big = $('thBig'), box = $('thBox'), s = el._s, n = m.message.length;
+  big.innerHTML = '<div class="th-card"><div class="th-t"><p style="line-height:1.12;letter-spacing:-1px">' + esc(m.message) + '</p></div>' +
+    '<div class="th-w"><div class="th-i">' + esc(initial(m.name)) + '</div><span>' + esc(m.name) + '</span></div></div>';
+  var card = big.firstChild, p = card.querySelector('p'), f = n < 40 ? 118 : n < 80 ? 96 : 80;
+  p.style.fontSize = f + 'px';
+  while(f > 40 && (card.offsetHeight > big.clientHeight - 20 || p.scrollWidth > p.clientWidth + 2)){ f -= 4; p.style.fontSize = f + 'px'; }
+  var from = 'translate(' + (s.x + s.w / 2 - box.clientWidth / 2) + 'px,' + (s.y + s.h / 2 - box.clientHeight / 2) + 'px) scale(' + Math.max(.05, s.w / card.offsetWidth).toFixed(3) + ')';
+  card.style.transform = from; card.offsetWidth;
+  card.style.transform = 'none'; card.classList.add('on');
+  el.classList.add('off'); box.classList.add('dim');
+  thTimer = setTimeout(function(){
+    card.style.transform = from; box.classList.remove('dim');
+    thTimer = setTimeout(function(){
+      card.classList.remove('on'); el.classList.remove('off');
+      thTimer = setTimeout(growThanks, 2200);
+    }, 850);
+  }, CONFIG.thanksHold * 1000);
+}
+function thanksOn(on, full){
+  if(on && thLive && full === thFull) return;
+  if(!on && !thLive) return;
+  clearTimeout(thTimer);
+  $('thBig').innerHTML = ''; $('thBox').classList.remove('dim');
+  Object.keys(thEls).forEach(function(id){ thEls[id].classList.remove('off'); });
+  thLive = on;
+  if(!on) return;
+  thFull = full;
+  $('thBox').classList.toggle('full', full); $('thBig').classList.toggle('full', full);
+  drawThanks();
+  thTimer = setTimeout(growThanks, 4200);
+}
+// ?prueba=60 llena la pantalla con esa cantidad de mensajes de ejemplo.
+if(params.has('prueba')){
+  var NAMES = ['Ana','Beto','Carla','Diego','Elena','Fer','Gaby','Hugo','Inés','Jorge','Karla','Leo','Marina','Nico','Olga','Pablo'];
+  var TEXTS = ['Gracias por este año, equipo.','Llegué sin poder hacer una lagartija y hoy hago diez. Gracias por no dejarme rendir.','La clase de las 6 me cambió las mañanas.',
+    'Mi lugar favorito de Hermosillo.','Gracias por la paciencia y por la música.','Entré por un mes y ya llevo todo el año. Nos vemos en enero con más peso en la barra.','Son familia.',
+    'Este año aprendí que sí puedo.','Gracias, coaches. Cada corrección valió la pena.','El mejor momento de mi día.'];
+  thanks.on = true;
+  for(var ti = 0; ti < Math.min(600, +params.get('prueba') || 14); ti++) thanks.list.push({ id:'p' + ti, name:NAMES[ti % 16], message:TEXTS[(ti * 7) % 10] });
+}
+
 /* ---------- Arranque ---------- */
 fit();
 try{ var saved = localStorage.getItem(CACHE); if(saved) use(JSON.parse(saved), false); }catch(e){}
@@ -673,6 +878,8 @@ loadPlaces();
 setInterval(loadPlaces, 60000);
 control();
 setInterval(control, CONFIG.controlSeconds * 1000);
+loadThanks();
+setInterval(loadThanks, CONFIG.thanksSeconds * 1000);
 
 // Se recarga sola de madrugada para tomar la versión más nueva del sitio.
 var opened = Date.now();
