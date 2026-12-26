@@ -592,7 +592,12 @@ function manualView(calm){
   if(!manual || calm) return null;      // la cuenta regresiva va primero
   if(manual.view === 'ad'){
     var m = adsToday().filter(function(a){ return a.id === manual.media; })[0];
-    if(!m){ manual = null; return null; }
+    // Recién guardado: la TV todavía no lo tiene en su lista. Se pide y se espera un momento.
+    if(!m){
+      if(!manual.wait){ manual.wait = t + 20000; load(); }
+      if(t > manual.wait) manual = null;
+      return null;
+    }
     if(!$('ad').firstChild) manual.ends = t + startAd(m) * 1000;
     else if(manual.hold && manual.ends === 0){ manual.ends = t; var v = $('ad').querySelector('video'); if(v){ v.currentTime = 0; v.play(); } }
   }
@@ -624,8 +629,11 @@ function viewNow(mode, lock){
       if(cycle[step][0] !== 'ad'){ stepEnds = t + cycle[step][1] * 1000; break; }
       var ads = adsToday();
       if(ads.length){
-        adIndex = (adIndex + 1) % ads.length;
-        stepEnds = t + startAd(ads[adIndex]) * 1000;
+        // Con un cumpleaños hoy, uno de cada dos turnos es para la felicitación.
+        var party = ads.filter(birthdayName), rest = ads.filter(function(a){ return !birthdayName(a); });
+        adIndex++;
+        var turn = !party.length ? rest : !rest.length ? party : adIndex % 2 ? rest : party;
+        stepEnds = t + startAd(turn[(party.length && rest.length ? adIndex >> 1 : adIndex) % turn.length]) * 1000;
         break;
       }
     }
