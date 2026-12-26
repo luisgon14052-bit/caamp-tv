@@ -186,6 +186,22 @@ body{font-family:'TTHoves',sans-serif;font-weight:600;color:#fff}
 .ad.on{opacity:1;visibility:visible;transition:opacity .8s ease}
 .ad img,.ad video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
 
+/* ---------- Cumpleaños ---------- */
+.bd{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;background:#1d0030}
+.bd img.bd-logo{position:absolute;z-index:3;top:64px;left:70px;width:190px;height:auto}
+.bd-text{position:absolute;z-index:2;left:60px;right:60px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;text-align:center;line-height:.95;text-transform:uppercase}
+.bd-hi{font-size:158px;letter-spacing:-5px}
+.bd-name{margin-top:56px;white-space:nowrap}
+.bd-name>div{line-height:.98;letter-spacing:-.03em}
+.bd-text i{font-style:normal;display:inline-block;animation:bdup .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes bdup{from{transform:translateY(140px) scale(.3) rotate(-18deg);opacity:0}}
+.bd-name i{animation:bdup 1s cubic-bezier(.2,1.5,.4,1) both,bdhop 3.2s ease-in-out infinite}
+@keyframes bdhop{0%,40%,100%{transform:translateY(0)}20%{transform:translateY(-34px)}}
+.bd-b{position:absolute;bottom:-460px;animation:bdfly linear infinite}
+.bd-b div{border-radius:50%;color:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;line-height:1}
+.bd-b div::after{content:'';position:absolute;left:50%;top:100%;width:3px;margin-left:-1px;height:190px;background:rgba(255,255,255,.45)}
+@keyframes bdfly{from{transform:translate(0,0) rotate(-5deg)}50%{transform:translate(50px,-1500px) rotate(6deg)}to{transform:translate(-10px,-3000px) rotate(-5deg)}}
+
 #info{position:absolute;z-index:10;bottom:14px;right:70px;font-size:28px;color:#aaa}
 
 /* ---------- Lluvia de logos ---------- */
@@ -587,6 +603,11 @@ function manualView(calm){
 // lock: la vista que manda en ese momento (tolerancia o los últimos minutos antes de clase)
 function viewNow(mode, lock){
   var cycle = { bye:CONFIG.cycleBye, live:CONFIG.cycleLive, day:CONFIG.cycle }[mode], t = Date.now();
+  // ?cumple=Nombre enseña cómo se ve la felicitación, sin ponerla en la TV.
+  if(params.get('cumple')){
+    if(!$('ad').firstChild) startAd({ url:'cumple:' + params.get('cumple') });
+    return 'ad';
+  }
   if(params.get('vista')){
     var v = params.get('vista');
     if(v === 'ad' && !$('ad').firstChild && adsToday().length){ adIndex++; startAd(adsToday()[adIndex % adsToday().length]); }
@@ -626,6 +647,9 @@ function startAd(m){
     el = document.createElement('video');
     el.muted = true; el.defaultMuted = true; el.autoplay = true; el.setAttribute('playsinline', '');
     el.onended = function(){ if(el.parentNode === box && adLive){ advance(); tick(); } };
+  }else if(birthdayName(m)){
+    box.appendChild(birthday(birthdayName(m)));
+    return 20;
   }else{
     el = new Image();
   }
@@ -634,6 +658,35 @@ function startAd(m){
   box.appendChild(el);
   if(m.type === 'video'){ var p = el.play(); if(p && p.catch) p.catch(function(e){ if(e.name === 'NotSupportedError') fail(); }); }
   return m.type === 'video' ? CONFIG.maxVideoSeconds : (m.seconds || 12);
+}
+// Los cumpleaños se ponen en CAAMP OS > Cumpleaños. Viajan como un anuncio de ese día, con la dirección "cumple:Nombre".
+function birthdayName(m){ return /^cumple:/.test(m.url || '') ? m.url.slice(7).trim() : ''; }
+function birthday(name){
+  var el = document.createElement('div'), n = 0, colors = ['#e0245e','#0062ff','#00913d','#7a2bff','#d9480f'];
+  var letters = function(text, from){ return Array.from(text).map(function(c){ return c === ' ' ? ' ' : '<i style="animation-delay:' + (from + n++ * .07).toFixed(2) + 's' + (from > .5 ? ',' + (2.2 + n * .12).toFixed(2) + 's' : '') + '">' + esc(c) + '</i>'; }).join(''); };
+  // Un nombre largo se parte en renglones para que las letras salgan grandes.
+  var words = name.split(/\s+/), lines = name.length > 9 && words.length > 1 ? words : [name];
+  if(lines.length > 3) lines = [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')];
+  var html = '<div class="th-bg"></div><div class="th-bg b"></div>';
+  for(var i = 0; i < 16; i++){
+    var size = 90 + (i * 37 % 5) * 28, dur = 11 + (i * 53 % 7);
+    html += '<div class="bd-b" style="left:' + ((i * 271 % 1000) - 40) + 'px;animation-duration:' + dur + 's;animation-delay:-' + (i * 47 % 100 / 100 * dur).toFixed(1) + 's">' +
+      '<div style="width:' + size + 'px;height:' + size + 'px;font-size:' + size * .5 + 'px;background:' + colors[i % 5] + '">' + esc(initial(name)) + '</div></div>';
+  }
+  html += '<img class="bd-logo" src="./logo.png" alt=""><div class="bd-text"><div class="bd-hi">' + letters('HAPPY', .1) + '<br>' + letters('BIRTHDAY', .1) + '</div><div class="bd-name">';
+  n = 0;
+  html += lines.map(function(l){ return '<div>' + letters(l, 1.1) + '</div>'; }).join('') + '</div></div>';
+  el.className = 'bd';
+  el.innerHTML = html;
+  // Cada renglón, tan grande como quepa.
+  $('ad').appendChild(el);
+  var max = lines.length > 1 ? 280 : 420;
+  [].forEach.call(el.querySelectorAll('.bd-name>div'), function(d){
+    d.style.display = 'inline-block'; d.style.fontSize = '100px';
+    var f = Math.min(max, Math.floor(100 * 940 / d.offsetWidth));
+    d.style.display = 'block'; d.style.fontSize = f + 'px';
+  });
+  return el;
 }
 function clearAd(){
   var box = $('ad'), v = box.querySelector('video');
@@ -886,6 +939,20 @@ var opened = Date.now();
 setInterval(function(){
   if(new Date(now()).getUTCHours() === 3 && Date.now() - opened > 7200000 && navigator.onLine) location.reload();
 }, 600000);
+
+// Si se publica una versión nueva, la toma en unos minutos. En pantalla completa espera a la madrugada,
+// porque al recargar Silk vuelve a enseñar su barra.
+var release = null, newer = null;
+setInterval(function(){
+  if(document.fullscreenElement || document.webkitFullscreenElement) return;
+  fetch(location.pathname, { method:'HEAD', cache:'no-store' }).then(function(r){
+    var tag = r.ok && (r.headers.get('etag') || '').replace(/^W\//, '');
+    if(!tag) return;
+    if(!release) release = tag;
+    else if(tag !== release && tag === newer) location.reload();
+    newer = tag;
+  }).catch(function(){});
+}, 120000);
 </script>
 </body>
 </html>
